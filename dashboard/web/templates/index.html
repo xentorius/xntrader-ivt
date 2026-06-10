@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XnTrader Community</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <!-- DataTables Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+  <!-- Custom -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary px-3 py-2">
+  <span class="navbar-brand fw-bold text-white">
+    <i class="bi bi-activity text-success me-1"></i>XnTrader Community
+  </span>
+  <span class="badge bg-secondary ms-2" id="active-mode" title="Mode d'exécution actif">—</span>
+  <span class="navbar-text ms-3 text-secondary small" id="last-refresh">—</span>
+  <div class="ms-auto d-flex align-items-center gap-3">
+    <span class="badge bg-success" id="agent-status">ACTIF</span>
+    <span id="health-badges" class="d-flex gap-1"></span>
+    <button class="btn btn-sm btn-outline-secondary" id="theme-toggle" title="Thème clair/sombre">
+      <i class="bi bi-moon-stars-fill"></i>
+    </button>
+  </div>
+</nav>
+
+<div class="container-fluid mt-3">
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="tab-trades-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-trades" type="button" role="tab">
+        <i class="bi bi-bar-chart-line me-1"></i>Trades
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-strategies-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-strategies" type="button" role="tab">
+        <i class="bi bi-diagram-3 me-1"></i>Stratégies
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-logs-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-logs" type="button" role="tab">
+        <i class="bi bi-terminal me-1"></i>Logs
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-costs-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-costs" type="button" role="tab">
+        <i class="bi bi-currency-dollar me-1"></i>Coûts API
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-briefs-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-briefs" type="button" role="tab">
+        <i class="bi bi-journal-text me-1"></i>Briefings IVT
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-strategy-btn" data-bs-toggle="tab"
+              data-bs-target="#tab-strategy" type="button" role="tab">
+        <i class="bi bi-bullseye me-1 text-info"></i>Stratégie Semaine
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content pt-3" id="mainTabsContent">
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TAB 1 — TRADES
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane fade show active" id="tab-trades" role="tabpanel">
+
+      <!-- Filtres -->
+      <div class="card bg-dark border-secondary mb-3">
+        <div class="card-body py-2">
+          <div class="row g-2 align-items-center">
+
+            <!-- Période -->
+            <div class="col-auto">
+              <div class="btn-group btn-group-sm" role="group" id="period-btns">
+                <button class="btn btn-outline-primary period-btn active" data-period="day">Jour</button>
+                <button class="btn btn-outline-primary period-btn" data-period="week">Semaine</button>
+                <button class="btn btn-outline-primary period-btn" data-period="month">Mois</button>
+                <button class="btn btn-outline-primary period-btn" data-period="year">Année</button>
+                <button class="btn btn-outline-primary period-btn" data-period="all">Tout</button>
+              </div>
+            </div>
+
+            <!-- Plage personnalisée -->
+            <div class="col-auto d-flex align-items-center gap-1">
+              <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary"
+                     id="date-from" style="width:150px">
+              <span class="text-secondary">→</span>
+              <input type="date" class="form-control form-control-sm bg-dark text-white border-secondary"
+                     id="date-to" style="width:150px">
+              <button class="btn btn-sm btn-outline-secondary" id="btn-custom-range">OK</button>
+            </div>
+
+            <!-- Scénario -->
+            <div class="col-auto">
+              <select class="form-select form-select-sm bg-dark text-white border-secondary" id="filter-scenario">
+                <option value="">Tous les trades</option>
+                <option value="_NONE_">MS4H (sans scénario)</option>
+                <option value="MANUAL">Manuel</option>
+              </select>
+            </div>
+
+            <!-- Mode Simu / Demo / Live -->
+            <div class="col-auto">
+              <select class="form-select form-select-sm bg-dark text-white border-secondary" id="filter-mode">
+                <option value="">Tous (simu+demo+live)</option>
+                <option value="simu">Simu uniquement</option>
+                <option value="demo">Demo uniquement</option>
+                <option value="live">Live uniquement</option>
+              </select>
+            </div>
+
+            <!-- Statut -->
+            <div class="col-auto">
+              <select class="form-select form-select-sm bg-dark text-white border-secondary" id="filter-status">
+                <option value="">Tous statuts</option>
+                <option value="OPEN">Ouvert</option>
+                <option value="CLOSED">Fermé</option>
+              </select>
+            </div>
+
+            <!-- Refresh manuel -->
+            <div class="col-auto ms-auto">
+              <button class="btn btn-sm btn-outline-success" id="btn-refresh">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">P&amp;L Total (pts)</div>
+              <div class="kpi-value fw-bold fs-4" id="kpi-pnl">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">P&amp;L Total (€)</div>
+              <div class="kpi-value fw-bold fs-4" id="kpi-pnl-eur">—</div>
+              <div class="text-secondary" style="font-size: 0.7rem;" id="kpi-pnl-eur-meta"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Win Rate</div>
+              <div class="kpi-value fw-bold fs-4" id="kpi-winrate">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Nb Trades</div>
+              <div class="kpi-value fw-bold fs-4" id="kpi-total">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Meilleur trade</div>
+              <div class="kpi-value fw-bold fs-4 text-success" id="kpi-best">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Pire trade</div>
+              <div class="kpi-value fw-bold fs-4 text-danger" id="kpi-worst">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">W / L</div>
+              <div class="kpi-value fw-bold fs-4" id="kpi-wl">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P&L Charts (pts / €) + par scénario -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-4">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">P&amp;L cumulatif (pts)</div>
+            <div class="card-body p-2">
+              <canvas id="pnl-chart" height="160"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">P&amp;L cumulatif (€)</div>
+            <div class="card-body p-2">
+              <canvas id="pnl-chart-eur" height="160"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">Par scénario</div>
+            <div class="card-body p-2">
+              <canvas id="scenario-chart" height="160"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Positions (live Ouinex) -->
+      <div class="card bg-dark border-secondary mb-3" id="open-positions-card">
+        <div class="card-header d-flex justify-content-between align-items-center border-secondary">
+          <span class="text-secondary small"><i class="bi bi-wifi me-1 text-success"></i>Positions ouvertes (Ouinex live)</span>
+          <span class="badge bg-secondary" id="positions-count">0</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover mb-0" id="open-positions-table">
+              <thead class="text-secondary">
+                <tr>
+                  <th>#</th><th>Symbole</th><th>Sens</th><th>Stratégie</th><th>Scénario</th><th>Mode</th>
+                  <th>Entrée</th><th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th>
+                  <th>P&amp;L pts</th><th>P&amp;L €</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="open-positions-tbody">
+                <tr><td colspan="14" class="text-center text-secondary py-3">Aucune position ouverte</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Closed Trades DataTable -->
+      <div class="card bg-dark border-secondary">
+        <div class="card-header text-secondary small border-secondary">
+          <i class="bi bi-clock-history me-1"></i>Historique des trades fermés
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover mb-0" id="closed-trades-table" style="width:100%">
+              <thead class="text-secondary">
+                <tr>
+                  <th>#</th><th>Date</th><th>Stratégie</th><th>Scén.</th>
+                  <th>Symbole</th><th>Sens</th><th>Mode</th>
+                  <th>Entrée</th><th>Sortie</th>
+                  <th>SL</th><th>TP1</th><th>TP2</th><th>TP3</th>
+                  <th>Résultat</th><th>P&amp;L pts</th><th>P&amp;L €</th>
+                </tr>
+              </thead>
+              <tbody id="closed-trades-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-trades -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TAB 2 — STRATÉGIES
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-strategies" role="tabpanel">
+
+      <div class="alert alert-info py-2 small mb-3">
+        <i class="bi bi-info-circle me-1"></i><strong>XnTrader Community</strong> embarque une seule
+        stratégie automatique : <strong>MS4H</strong> (analyse multi-timeframe par IA).
+        Sortie d'une position : SL/TP touché, ou close manuel via les boutons
+        <span class="badge bg-warning text-dark">SL→BE</span> /
+        <span class="badge bg-danger">Close</span>.
+      </div>
+
+      <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary text-secondary small">
+          <i class="bi bi-info-circle me-1"></i>Stratégie MS4H — analyse multi-timeframe par IA
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-dark table-sm table-bordered table-hover mb-0 align-middle">
+              <thead class="table-secondary text-dark">
+                <tr>
+                  <th>Stratégie</th>
+                  <th>TF</th>
+                  <th>Description</th>
+                  <th>Cadence</th>
+                  <th>Conditions d'entrée</th>
+                  <th>Stop-Loss</th>
+                  <th>Take-Profits</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge bg-dark text-info border border-info">MS4H</span></td>
+                  <td><span class="badge bg-secondary">4H</span><br><small class="text-secondary">analyse multi-TF 4H/15M</small></td>
+                  <td>Analyse multi-timeframe (4H/15M) via Claude — décision sur close 4H</td>
+                  <td><span class="badge bg-success">close 4H</span> <small class="text-secondary">8h / 12h / 16h / 20h CET</small></td>
+                  <td>
+                    L'IA analyse le contexte multi-timeframe (tendance 4H, structure 15M, niveaux clés).<br>
+                    <strong>Confiance ≥ 8/10</strong> requise, sinon WAIT.<br>
+                    <strong>R:R ≥ 2.5</strong> requis sur le plan proposé.<br>
+                    Anti-pyramidage : pas de nouvelle entrée sur un (symbole, sens) déjà ouvert.
+                  </td>
+                  <td>Niveau structurel proposé par l'IA</td>
+                  <td>
+                    Split en <strong>2 tranches égales</strong> (TP1 / TP2).<br>
+                    Quand TP1 ferme, le SL de la tranche restante passe à <strong>breakeven</strong>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gestion des risques -->
+      <div class="card bg-dark border-secondary mt-3">
+        <div class="card-header border-secondary text-secondary small">
+          <i class="bi bi-shield-check me-1"></i>Règles de gestion du risque
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="p-3 border border-secondary rounded">
+                <div class="text-success fw-bold mb-1"><i class="bi bi-pie-chart me-1"></i>Sizing</div>
+                <ul class="mb-0 small">
+                  <li>Risque max par trade : <strong>1% du capital</strong></li>
+                  <li>Split en 2 tranches égales (TP1 / TP2)</li>
+                  <li>SL → breakeven sur la tranche restante quand TP1 ferme</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 border border-secondary rounded">
+                <div class="text-warning fw-bold mb-1"><i class="bi bi-sliders me-1"></i>Modes d'exécution</div>
+                <ul class="mb-0 small">
+                  <li><span class="badge bg-secondary">SIMU</span> : aucun ordre broker, trades virtuels journalisés</li>
+                  <li><span class="badge bg-info text-dark">DEMO</span> : ordres sur compte démo Ouinex</li>
+                  <li><span class="badge bg-warning text-dark">LIVE</span> : ordres réels</li>
+                  <li>Piloté par <code>XN_MODE</code> (simu / demo / live)</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 border border-secondary rounded">
+                <div class="text-danger fw-bold mb-1"><i class="bi bi-stop-circle me-1"></i>Limites</div>
+                <ul class="mb-0 small">
+                  <li>Max <strong>2 positions simultanées</strong></li>
+                  <li>Arrêt après <strong>2 pertes consécutives</strong></li>
+                  <li><strong>Cooldown post-SL</strong> sur le couple (symbole, sens)</li>
+                  <li>R:R minimum <strong>2.5</strong> (MS4H)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panneau activation/désactivation à chaud -->
+      <div class="card border-secondary mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
+          <span class="fw-semibold"><i class="bi bi-toggles me-2"></i>Activation des stratégies</span>
+          <small class="text-secondary">Effectif au prochain cycle (sans redémarrage)</small>
+        </div>
+        <div class="card-body">
+          <div class="row g-3" id="strategy-toggles">
+            <!-- Rempli dynamiquement par JS -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-strategies -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TAB 3 — LOGS
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-logs" role="tabpanel">
+
+      <div class="card bg-dark border-secondary">
+        <div class="card-header d-flex justify-content-between align-items-center border-secondary">
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-secondary small"><i class="bi bi-file-text me-1"></i>Journal système</span>
+            <span class="badge bg-secondary small" id="log-file-name">—</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <!-- Filtre niveau -->
+            <select class="form-select form-select-sm bg-dark text-white border-secondary" id="log-level-filter" style="width:120px">
+              <option value="ALL">ALL</option>
+              <option value="INFO">INFO</option>
+              <option value="SUCCESS">SUCCESS</option>
+              <option value="WARNING">WARNING</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+            <!-- Auto-scroll -->
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="log-autoscroll" checked>
+              <label class="form-check-label text-secondary small" for="log-autoscroll">Auto-scroll</label>
+            </div>
+            <!-- Lignes -->
+            <select class="form-select form-select-sm bg-dark text-white border-secondary" id="log-lines-count" style="width:100px">
+              <option value="100">100 lignes</option>
+              <option value="200" selected>200 lignes</option>
+              <option value="500">500 lignes</option>
+              <option value="1000">1000 lignes</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <pre id="log-viewer" class="log-viewer mb-0"></pre>
+        </div>
+        <div class="card-footer border-secondary d-flex justify-content-between small text-secondary py-1">
+          <span id="log-count">0 lignes</span>
+          <span id="log-refresh-ts">—</span>
+        </div>
+      </div>
+
+    </div><!-- /tab-logs -->
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TAB 5 — COÛTS API
+    ════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-costs" role="tabpanel">
+
+      <!-- Filtres période -->
+      <div class="card bg-dark border-secondary mb-3">
+        <div class="card-body py-2">
+          <div class="row g-2 align-items-center">
+            <div class="col-auto">
+              <div class="btn-group btn-group-sm" role="group" id="costs-period-btns">
+                <button class="btn btn-outline-primary costs-period-btn active" data-days="1">Aujourd'hui</button>
+                <button class="btn btn-outline-primary costs-period-btn" data-days="7">7 jours</button>
+                <button class="btn btn-outline-primary costs-period-btn" data-days="30">30 jours</button>
+                <button class="btn btn-outline-primary costs-period-btn" data-days="90">90 jours</button>
+                <button class="btn btn-outline-primary costs-period-btn" data-days="9999">Tout</button>
+              </div>
+            </div>
+            <div class="col-auto ms-auto">
+              <button class="btn btn-sm btn-outline-success" id="costs-btn-refresh">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Coût total</div>
+              <div class="kpi-value fw-bold fs-4 text-warning" id="costs-kpi-total">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Appels API</div>
+              <div class="kpi-value fw-bold fs-4" id="costs-kpi-calls">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Tokens input</div>
+              <div class="kpi-value fw-bold fs-4 text-info" id="costs-kpi-input">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card card bg-dark border-secondary h-100">
+            <div class="card-body text-center">
+              <div class="kpi-label text-secondary small mb-1">Tokens output</div>
+              <div class="kpi-value fw-bold fs-4 text-info" id="costs-kpi-output">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">Coût journalier (USD)</div>
+            <div class="card-body p-2">
+              <canvas id="costs-daily-chart" height="110"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">Répartition par projet</div>
+            <div class="card-body p-2">
+              <canvas id="costs-project-chart" height="180"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown par modèle + contexte -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">
+              <i class="bi bi-cpu me-1"></i>Par modèle
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-dark table-sm mb-0">
+                <thead class="text-secondary">
+                  <tr><th>Modèle</th><th>Appels</th><th>Input</th><th>Output</th><th>Coût</th></tr>
+                </thead>
+                <tbody id="costs-model-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card bg-dark border-secondary h-100">
+            <div class="card-header text-secondary small border-secondary">
+              <i class="bi bi-tags me-1"></i>Par contexte
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-dark table-sm mb-0">
+                <thead class="text-secondary">
+                  <tr><th>Contexte</th><th>Projet</th><th>Appels</th><th>Coût</th></tr>
+                </thead>
+                <tbody id="costs-context-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-costs -->
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB : BRIEFINGS IVT                                                   -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-briefs" role="tabpanel">
+
+      <!-- Filtres -->
+      <div class="row g-2 mb-3 align-items-end">
+        <div class="col-auto">
+          <label class="form-label small text-secondary mb-1">Période</label>
+          <select class="form-select form-select-sm" id="briefs-days">
+            <option value="1">Aujourd'hui</option>
+            <option value="3">3 jours</option>
+            <option value="7" selected>7 jours</option>
+            <option value="30">30 jours</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-secondary mb-1">Coach</label>
+          <select class="form-select form-select-sm" id="briefs-coach">
+            <option value="">Tous</option>
+            <!-- Options peuplées dynamiquement depuis /api/briefs/coaches au load.
+                 Cf. populateBriefsCoaches() dans le JS plus bas. -->
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-secondary mb-1">Indice</label>
+          <select class="form-select form-select-sm" id="briefs-index">
+            <option value="">Tous</option>
+            <option value="DAX">DAX</option>
+            <option value="CAC">CAC</option>
+            <option value="NAS">NAS / Nasdaq</option>
+            <option value="SPX">SPX / S&P500</option>
+            <option value="DOW">DOW</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-secondary mb-1">Catégorie</label>
+          <select class="form-select form-select-sm" id="briefs-category">
+            <option value="">Toutes</option>
+            <option value="Indices">Indices</option>
+            <option value="Crypto">Crypto</option>
+          </select>
+        </div>
+        <div class="col-auto">
+          <label class="form-label small text-secondary mb-1">N° brief</label>
+          <input type="number" class="form-control form-control-sm" id="briefs-id-search"
+                 placeholder="ex: 631" style="width:110px" min="1" />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-sm btn-outline-primary" id="briefs-refresh">
+            <i class="bi bi-arrow-clockwise"></i> Actualiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Résumé du jour -->
+      <div id="briefs-today-bar" class="alert alert-secondary py-2 small mb-3" style="display:none">
+        <strong><i class="bi bi-sunrise me-1"></i>Briefings du jour :</strong>
+        <span id="briefs-today-text">—</span>
+      </div>
+
+      <!-- Cards briefings -->
+      <div id="briefs-container" class="row g-3">
+        <div class="col-12 text-center text-secondary py-5">
+          <i class="bi bi-hourglass-split fs-2"></i>
+          <div class="mt-2">Chargement des briefings…</div>
+        </div>
+      </div>
+
+    </div><!-- /tab-briefs -->
+
+
+
+
+    <!-- ═════════════════════════ ONGLET STRATÉGIE SEMAINE ═════════════════════════ -->
+    <div class="tab-pane fade" id="tab-strategy" role="tabpanel">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="mb-1"><i class="bi bi-bullseye text-info me-2"></i>Stratégie de la semaine</h4>
+          <small class="text-secondary" id="strategy-meta">Synthèse IA des briefings coachs des derniers jours.</small>
+        </div>
+        <button class="btn btn-sm btn-outline-info" id="strategy-refresh">
+          <i class="bi bi-arrow-clockwise"></i> Rafraîchir
+        </button>
+      </div>
+
+      <div id="strategy-empty" class="alert alert-secondary d-none">
+        <i class="bi bi-hourglass-split me-2"></i>
+        Synthèse en cours de génération côté serveur — réessaye dans quelques minutes.
+      </div>
+
+      <div id="strategy-tables">
+        <h5 class="mt-4 mb-2"><span class="badge bg-secondary">📊</span> Indices</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-sm align-middle">
+            <thead><tr><th>Ticker</th><th>Direction</th><th>Consensus</th><th>Niveaux clés</th><th>Justification</th></tr></thead>
+            <tbody id="strategy-indices"></tbody>
+          </table>
+        </div>
+
+        <h5 class="mt-4 mb-2"><span class="badge bg-secondary">💱</span> Forex</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-sm align-middle">
+            <thead><tr><th>Ticker</th><th>Direction</th><th>Consensus</th><th>Niveaux clés</th><th>Justification</th></tr></thead>
+            <tbody id="strategy-forex"></tbody>
+          </table>
+        </div>
+
+        <h5 class="mt-4 mb-2"><span class="badge bg-secondary">₿</span> Crypto (BTC / ETH)</h5>
+        <div class="table-responsive">
+          <table class="table table-dark table-sm align-middle">
+            <thead><tr><th>Ticker</th><th>Direction</th><th>Consensus</th><th>Niveaux clés</th><th>Justification</th></tr></thead>
+            <tbody id="strategy-crypto"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /tab-strategy -->
+
+  </div><!-- /tab-content -->
+</div><!-- /container -->
+
+
+<!-- Scripts CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════════════
+const state = {
+  period:   'day',     // doit matcher le bouton .period-btn.active du HTML (Jour)
+  scenario: '',
+  status:   '',
+  mode:     '',
+  customFrom: '',
+  customTo:   '',
+};
+
+let pnlChart     = null;
+let pnlChartEur  = null;
+let scenarioChart = null;
+let closedTable  = null;   // DataTable instance
+let tradesTimer  = null;
+let logsTimer    = null;
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  THEME TOGGLE
+// ═══════════════════════════════════════════════════════════════════════════
+const themeToggle = document.getElementById('theme-toggle');
+themeToggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-bs-theme') === 'dark';
+  html.setAttribute('data-bs-theme', isDark ? 'light' : 'dark');
+  themeToggle.innerHTML = isDark
+    ? '<i class="bi bi-sun-fill"></i>'
+    : '<i class="bi bi-moon-stars-fill"></i>';
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function fmtDate(ts) {
+  if (!ts) return '—';
+  // Les timestamps DB sont stockés en UTC sans suffixe 'Z' (datetime.utcnow().isoformat()).
+  // On force l'interprétation UTC et on affiche en Europe/Paris.
+  const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(ts) ? ts : ts + 'Z';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return ts.replace('T', ' ').slice(0, 16);
+  return d.toLocaleString('fr-FR', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit',
+  }).replace(',', '');
+}
+
+function fmtNum(v, decimals = 1) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = parseFloat(v);
+  return isNaN(n) ? '—' : (n >= 0 ? '+' : '') + n.toFixed(decimals);
+}
+
+function fmtPx(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = parseFloat(v);
+  return isNaN(n) ? '—' : n.toFixed(0);
+}
+
+function resultBadge(result) {
+  if (!result) return '<span class="badge bg-secondary">OPEN</span>';
+  const map = {
+    'TP3':  'bg-success',
+    'TP2':  'bg-success',
+    'TP1':  'bg-warning text-dark',
+    'TP':   'bg-success',
+    'WIN':  'bg-success',
+    'BE':   'bg-secondary',
+    'SL':   'bg-danger',
+    'LOSS': 'bg-danger',
+    'MIX':  'bg-warning text-dark',
+    'OPEN': 'bg-secondary',
+  };
+  const cls = map[result.toUpperCase()] || 'bg-secondary';
+  return `<span class="badge ${cls}">${result}</span>`;
+}
+
+function scenarioBadge(sc) {
+  if (!sc) return '—';
+  return `<span class="badge bg-secondary">${sc}</span>`;
+}
+
+// Badge unifié pour la colonne "Scénario" : badge Manuel pour les trades
+// hors bot, sinon délègue au scenarioBadge classique.
+function manualOrScenarioBadge(item) {
+  const isManual = (item.strategy || '').toUpperCase() === 'MANUAL';
+  if (isManual && !item.scenario) {
+    return '<span class="badge bg-dark border border-secondary">Manuel</span>';
+  }
+  return scenarioBadge(item.scenario);
+}
+
+// Label pour la colonne "Stratégie".
+function strategyLabel(item) {
+  const s = (item.strategy || '').toUpperCase();
+  if (s === 'MANUAL') return 'Manuel';
+  return (item.strategy || '').replace('IVT_', '') || '—';
+}
+
+function sideBadge(side) {
+  if (!side) return '—';
+  return side.toUpperCase() === 'BUY'
+    ? '<span class="badge bg-success"><i class="bi bi-arrow-up-short"></i>BUY</span>'
+    : '<span class="badge bg-danger"><i class="bi bi-arrow-down-short"></i>SELL</span>';
+}
+
+function getCurrentPeriod() {
+  if (state.customFrom && state.customTo) {
+    return `custom:${state.customFrom}:${state.customTo}`;
+  }
+  return state.period;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CHARTS
+// ═══════════════════════════════════════════════════════════════════════════
+function initCharts() {
+  const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  const textColor = isDark ? '#adb5bd' : '#6c757d';
+
+  Chart.defaults.color = textColor;
+
+  // P&L cumulatif (pts)
+  const ctx1 = document.getElementById('pnl-chart').getContext('2d');
+  pnlChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'P&L cumulatif (pts)',
+        data: [],
+        borderColor: '#20c997',
+        backgroundColor: 'rgba(32,201,151,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.raw} pts` } }
+      },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
+        y: { grid: { color: gridColor },
+             title: { display: true, text: 'pts', color: '#20c997', font: { size: 10 } } },
+      }
+    }
+  });
+
+  // P&L cumulatif (€)
+  const ctx1b = document.getElementById('pnl-chart-eur').getContext('2d');
+  pnlChartEur = new Chart(ctx1b, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'P&L cumulatif (€)',
+        data: [],
+        borderColor: '#0dcaf0',
+        backgroundColor: 'rgba(13,202,240,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.raw} €` } }
+      },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { maxTicksLimit: 8 } },
+        y: { grid: { color: gridColor },
+             title: { display: true, text: '€', color: '#0dcaf0', font: { size: 10 } } },
+      }
+    }
+  });
+
+  // Scenario doughnut
+  const ctx2 = document.getElementById('scenario-chart').getContext('2d');
+  scenarioChart = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: [],
+      datasets: [{
+        data: [],
+        backgroundColor: ['#0d6efd','#0dcaf0','#ffc107','#dc3545','#198754','#6c757d'],
+        hoverOffset: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.label}: ${ctx.raw} trades`
+          }
+        }
+      }
+    }
+  });
+}
+
+function updateCharts(summary) {
+  // P&L cumulatif (pts)
+  if (pnlChart) {
+    const series = summary.pnl_series || [];
+    pnlChart.data.labels = series.map(d => d.date);
+    pnlChart.data.datasets[0].data = series.map(d => d.pnl);
+    const last = series.length ? series[series.length - 1].pnl : 0;
+    pnlChart.data.datasets[0].borderColor = last >= 0 ? '#20c997' : '#dc3545';
+    pnlChart.data.datasets[0].backgroundColor = last >= 0
+      ? 'rgba(32,201,151,0.08)' : 'rgba(220,53,69,0.08)';
+    pnlChart.update();
+  }
+
+  // P&L cumulatif (€)
+  if (pnlChartEur) {
+    const seriesEur = summary.pnl_series_eur || [];
+    pnlChartEur.data.labels = seriesEur.map(d => d.date);
+    pnlChartEur.data.datasets[0].data = seriesEur.map(d => d.pnl);
+    const lastEur = seriesEur.length ? seriesEur[seriesEur.length - 1].pnl : 0;
+    pnlChartEur.data.datasets[0].borderColor = lastEur >= 0 ? '#0dcaf0' : '#dc3545';
+    pnlChartEur.data.datasets[0].backgroundColor = lastEur >= 0
+      ? 'rgba(13,202,240,0.08)' : 'rgba(220,53,69,0.08)';
+    pnlChartEur.update();
+  }
+
+  // Par scénario
+  if (scenarioChart) {
+    const byScen = summary.by_scenario || {};
+    const labels = Object.keys(byScen);
+    const vals   = labels.map(k => byScen[k].trades);
+    scenarioChart.data.labels = labels;
+    scenarioChart.data.datasets[0].data = vals;
+    scenarioChart.update();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  DATATABLES
+// ═══════════════════════════════════════════════════════════════════════════
+// Intercepte les clics sur les en-têtes en phase capture pour préserver la page
+// courante au tri (DataTables reset par défaut à page 0). Bug 2026-06-02.
+function bindSortPreservePage(tableSelector, getTable) {
+  const thead = document.querySelector(tableSelector + ' thead');
+  if (!thead) return;
+  thead.addEventListener('click', function (e) {
+    const th = e.target.closest('th');
+    if (!th || th.classList.contains('sorting_disabled')) return;
+    const table = getTable();
+    if (!table) return;
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    e.preventDefault();
+
+    const colIdx = Array.prototype.indexOf.call(th.parentNode.children, th);
+    const currentOrder = table.order();
+    let newDir = 'asc';
+    if (currentOrder.length && currentOrder[0][0] === colIdx
+        && currentOrder[0][1] === 'asc') {
+      newDir = 'desc';
+    }
+    const savedPage = table.page.info().page;
+    const savedScroll = window.scrollY;
+    table.order([colIdx, newDir]).draw(false);
+    const pages = table.page.info().pages;
+    if (savedPage > 0 && savedPage < pages) {
+      table.page(savedPage).draw(false);
+    }
+    if (window.scrollY !== savedScroll) window.scrollTo(0, savedScroll);
+  }, true);  // capture: true → s'exécute avant le handler DataTables
+}
+
+function initDataTable() {
+  closedTable = $('#closed-trades-table').DataTable({
+    language: {
+      url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/fr-FR.json',
+    },
+    order: [[1, 'desc']],
+    pageLength: 25,
+    responsive: true,
+    dom: '<"d-flex justify-content-between align-items-center mb-2"<"d-flex"fl>r>t<"d-flex justify-content-between mt-2"ip>',
+    columnDefs: [
+      { targets: [13, 14], orderable: false },
+      // Col 1 = date. Cellule = {display: "DD/MM/YYYY HH:MM", sort: ISO_TS}
+      // pour éviter le tri lexical (qui mettait 31/05 avant 01/06).
+      {
+        targets: 1,
+        render: function (data, type) {
+          if (data && typeof data === 'object') {
+            return (type === 'sort' || type === 'type') ? (data.sort || '') : (data.display || '');
+          }
+          return data || '';
+        },
+      },
+    ]
+  });
+  bindSortPreservePage('#closed-trades-table', () => closedTable);
+
+  // Pause refresh closedTable après interaction utilisateur (page/length/search)
+  // 30s pour laisser le temps de lire la page sans qu'elle ne revienne en page 1
+  // au prochain tick setInterval(fetchTrades, 5000).
+  window._closedTableLastInteraction = 0;
+  closedTable.on('page.dt length.dt search.dt', function () {
+    window._closedTableLastInteraction = Date.now();
+  });
+
+  // Click sur ligne → ouvre la modal détails (event delegation pour gérer le
+  // ré-affichage post-refresh DataTables qui rebind les <tr>).
+  $('#closed-trades-table tbody').on('click', 'tr', function (e) {
+    // Évite de déclencher la modal sur un clic dans un bouton/badge cliquable
+    if (e.target.closest('button, a, input')) return;
+    // Récupère l'ID trade depuis la 1ère cellule (peut être "34" ou "34+1" pour groupe)
+    const $row = $(this);
+    const data = closedTable.row($row).data();
+    if (!data) return;
+    // data[0] est le HTML de la 1ère colonne (idCell). Extrait le premier nombre.
+    const m = String(data[0] || '').match(/(\d+)/);
+    if (m) openClosedTradeDetailModal(parseInt(m[1], 10));
+  });
+}
+
+// Format prix : 0 décimales pour indices (>100), 5 pour forex (<10).
+function isForexPrice(v) {
+  const n = parseFloat(v);
+  return !isNaN(n) && Math.abs(n) > 0 && Math.abs(n) < 10;
+}
+function fmtPxAuto(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = parseFloat(v);
+  if (isNaN(n)) return '—';
+  return isForexPrice(n) ? n.toFixed(5) : n.toFixed(0);
+}
+
+// Couleur d'un cellule TP : vert si la tranche a atteint son TP, gris sinon.
+function tpCellColored(tp, exit, side) {
+  if (tp === null || tp === undefined || tp === '' || isNaN(parseFloat(tp))) return '—';
+  const tpN = parseFloat(tp), exN = parseFloat(exit);
+  const txt = fmtPxAuto(tp);
+  if (isNaN(exN) || !side) return `<span class="text-secondary">${txt}</span>`;
+  const tol = Math.max(0.0001, tpN * 0.001);
+  const hit = side.toUpperCase() === 'BUY'
+    ? (exN >= tpN - tol)
+    : (exN <= tpN + tol);
+  return hit
+    ? `<span class="badge bg-success">${txt}</span>`
+    : `<span class="text-secondary">${txt}</span>`;
+}
+
+function slCellColored(sl, exit, side) {
+  if (sl === null || sl === undefined || sl === '' || isNaN(parseFloat(sl))) return '—';
+  const slN = parseFloat(sl), exN = parseFloat(exit);
+  const txt = fmtPxAuto(sl);
+  if (isNaN(exN) || !side) return `<span class="text-secondary">${txt}</span>`;
+  const tol = Math.max(0.0001, slN * 0.001);
+  const hit = side.toUpperCase() === 'BUY'
+    ? (exN <= slN + tol)
+    : (exN >= slN - tol);
+  return hit
+    ? `<span class="badge bg-danger">${txt}</span>`
+    : `<span class="text-secondary">${txt}</span>`;
+}
+
+// Regroupe les tranches MS4H d'une même décision (même margin_position_id) en
+// un seul item agrégé pour l'affichage. Renvoie un tableau d'items prêts à
+// être affichés (1 trade simple = 1 item, N tranches = 1 item agrégé).
+function groupTranches(closed) {
+  const groups = new Map();   // pid -> list de trades
+  const singles = [];
+  for (const t of closed) {
+    const pid = t.margin_position_id;
+    if (!pid) { singles.push(t); continue; }
+    if (!groups.has(pid)) groups.set(pid, []);
+    groups.get(pid).push(t);
+  }
+  const items = [...singles.map(t => ({type: 'single', trades: [t]}))];
+  for (const [pid, list] of groups.entries()) {
+    if (list.length === 1) items.push({type: 'single', trades: list});
+    else items.push({type: 'group', trades: list.slice().sort((a, b) => a.id - b.id)});
+  }
+  return items;
+}
+
+function refreshClosedTable(trades) {
+  if (!closedTable) return;
+  // Pause auto-refresh 30s après interaction utilisateur (clic page/length/search).
+  // Sinon DataTables reset la page à 1 au prochain tick fetchTrades 5s.
+  // Bug récurrent 2026-06-10 : user clique page 2 → revient en page 1 en 5s.
+  const recentInteraction = (Date.now() - (window._closedTableLastInteraction || 0)) < 30000;
+  if (recentInteraction) {
+    // L'utilisateur navigue activement le tableau, skip ce refresh.
+    return;
+  }
+  // Sauvegarde page + scroll. Le double-draw (draw puis page().draw) faisait
+  // sauter le scroll en bas — refactor en single-draw avec page positionnée
+  // avant le draw. scrollY sauvé en fallback. Bug 2026-06-02.
+  const savedPage = closedTable.page.info().page;
+  const savedScroll = window.scrollY;
+  closedTable.clear();
+
+  const closed = trades.filter(t => t.status === 'CLOSED');
+  const items = groupTranches(closed);
+
+  // Stocke chaque trade fermé indexé par id pour la modal détails
+  // (la 1ère tranche d'un groupe sert de "head" pour le clic sur la ligne).
+  window._closedTrades = {};
+  for (const it of items) {
+    const head = it.trades[0];
+    window._closedTrades[head.id] = { ...head, _group: it.trades };
+  }
+
+  // Batch des rows pour insertion en 1 seule fois (rows.add) au lieu de
+  // row.add() dans la boucle qui était O(n²) à cause du recalc DT interne.
+  // Pour 200+ trades : >10s → <1s.
+  const rowsBatch = [];
+
+  for (const it of items) {
+    const trs = it.trades;
+    const head = trs[0];
+    const isGroup = it.type === 'group';
+    const pxDecimals = isForexPrice(head.entry_price) ? 5 : 1;
+
+    // Agrégats : pnl, profit (sortie commune sur les tranches d'un même
+    // groupe — Ouinex agrège en 1 closed_position).
+    const totalPnl = trs.reduce((s, t) => s + (t.pnl_pts ?? t.profit ?? 0), 0);
+    const exit = head.exit_price;   // commun sur tranches d'un groupe
+
+    // Pour les groupes : chaque tranche stocke son TP en take_profit_1.
+    // Sortées par id ASC → la plus proche du prix d'entrée = TP1, la plus
+    // éloignée = TP2/TP3. Pour les single, on garde TP1/TP2/TP3 d'origine.
+    let tp1, tp2, tp3;
+    if (isGroup) {
+      // Collecte TP1+TP2+TP3 de toutes les tranches, dédup, trie par distance
+      // à l'entrée. Couvre l'archi actuelle (1 TP par tranche) + l'ancienne
+      // archi (TP1+TP2 dupliqués sur chaque tranche).
+      const tps = new Set();
+      for (const t of trs) {
+        for (const v of [t.take_profit_1, t.take_profit_2, t.take_profit_3]) {
+          if (v !== null && v !== undefined && !isNaN(parseFloat(v))) tps.add(parseFloat(v));
+        }
+      }
+      const side = (head.side || '').toUpperCase();
+      const sorted = [...tps].sort((a, b) => side === 'BUY' ? (a - b) : (b - a));
+      tp1 = sorted[0] ?? null;
+      tp2 = sorted[1] ?? null;
+      tp3 = sorted[2] ?? null;
+    } else {
+      tp1 = head.take_profit_1;
+      tp2 = head.take_profit_2;
+      tp3 = head.take_profit_3;
+    }
+
+    // Résultat agrégé : on regarde combien de tranches ont touché leur TP
+    // vs SL pour décider TP/MIX/SL/WIN/LOSS.
+    let result;
+    if (isGroup) {
+      const side = (head.side || '').toUpperCase();
+      const exN = parseFloat(exit);
+      let hits = 0;
+      for (const t of trs) {
+        const tpN = parseFloat(t.take_profit_1);
+        if (isNaN(tpN) || isNaN(exN)) continue;
+        const tol = Math.max(0.0001, tpN * 0.001);
+        const hit = side === 'BUY' ? (exN >= tpN - tol) : (exN <= tpN + tol);
+        if (hit) hits += 1;
+      }
+      if (hits === trs.length)      result = 'TP';
+      else if (hits > 0)            result = 'MIX';
+      else if (totalPnl < 0)        result = 'SL';
+      else                          result = 'WIN';
+    } else {
+      result = head.result || head.status;
+    }
+
+    const pnlStr = totalPnl !== 0 || trs.some(t => t.pnl_pts != null) ? fmtNum(totalPnl, pxDecimals) : '—';
+    const pnlCls = totalPnl > 0 ? 'text-success' : (totalPnl < 0 ? 'text-danger' : '');
+
+    // P&L en € : somme des profit_eur des tranches (déjà converti côté backend).
+    const totalPnlEur = trs.reduce((s, t) => s + (t.profit_eur ?? 0), 0);
+    const pnlEurAvailable = trs.some(t => t.profit_eur != null);
+    const pnlEurStr = pnlEurAvailable
+      ? (totalPnlEur >= 0 ? '+' : '') + totalPnlEur.toFixed(2) + ' €'
+      : '—';
+    const pnlEurCls = totalPnlEur > 0 ? 'text-success' : (totalPnlEur < 0 ? 'text-danger' : '');
+
+    const m = (head.mode || (head.is_demo === 0 ? 'demo' : 'simu')).toLowerCase();
+    const modeBadge = m === 'live'
+      ? '<span class="badge bg-warning text-dark">LIVE</span>'
+      : (m === 'demo'
+          ? '<span class="badge bg-info text-dark">DEMO</span>'
+          : '<span class="badge bg-secondary">SIMU</span>');
+
+    const idCell = isGroup
+      ? `<span title="Tranches: ${trs.map(t => t.id).join(', ')}">${trs[0].id}<small class="text-secondary">+${trs.length - 1}</small></span>`
+      : `${head.id}`;
+
+    const stratLabel = strategyLabel(head);
+    const scenarioCell = manualOrScenarioBadge(head);
+    rowsBatch.push([
+      idCell,
+      { display: fmtDate(head.timestamp), sort: head.timestamp || '' },
+      stratLabel,
+      scenarioCell,
+      `<strong>${head.symbol || '—'}</strong>`,
+      sideBadge(head.side),
+      modeBadge,
+      fmtPxAuto(head.entry_price),
+      fmtPxAuto(exit),
+      slCellColored(head.stop_loss, exit, head.side),
+      tpCellColored(tp1, exit, head.side),
+      tpCellColored(tp2, exit, head.side),
+      tpCellColored(tp3, exit, head.side),
+      resultBadge(result),
+      `<span class="${pnlCls}">${pnlStr}</span>`,
+      `<span class="${pnlEurCls}">${pnlEurStr}</span>`,
+    ]);
+  }
+  // Insertion batch en 1 appel (au lieu de N row.add) - x10+ plus rapide.
+  if (rowsBatch.length) closedTable.rows.add(rowsBatch);
+  // Single-draw : positionne la page AVANT draw (évite flash de layout).
+  const pageLen = closedTable.page.len();
+  const rowCount = closedTable.rows().count();
+  const newPageCount = Math.max(1, Math.ceil(rowCount / pageLen));
+  const targetPage = (savedPage < newPageCount) ? savedPage : newPageCount - 1;
+  closedTable.page(targetPage).draw(false);
+  // Fallback : restaure scroll si le draw l'a déplacé (cas pageLength change).
+  if (window.scrollY !== savedScroll) window.scrollTo(0, savedScroll);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  OPEN POSITIONS TABLE — source Ouinex live (pas seulement journal DB)
+// ═══════════════════════════════════════════════════════════════════════════
+// SL au BE (ou au-delà) ? Tolérance : 1bp du prix d'entrée (~2 pts sur DAX 24k)
+function isStopAtBE(entry, sl, side) {
+  if (entry == null || sl == null || !side) return false;
+  const e = Number(entry), s = Number(sl);
+  if (!isFinite(e) || !isFinite(s) || e === 0) return false;
+  const tol = Math.max(Math.abs(e) * 0.0001, 1e-6);
+  return side.toUpperCase() === 'BUY' ? (s >= e - tol) : (s <= e + tol);
+}
+
+function renderSlBeButton(pid, entry, sl, side) {
+  if (isStopAtBE(entry, sl, side)) {
+    return `<button class="btn btn-sm btn-success me-1 pos-sl-be-btn" data-pid="${pid}" disabled title="SL déjà au break-even (ou au-delà)">
+      <i class="bi bi-check2"></i> SL=BE
+    </button>`;
+  }
+  return `<button class="btn btn-sm btn-outline-warning me-1 pos-sl-be-btn" data-pid="${pid}" title="Passer SL à Break-Even (entry price)">
+    <i class="bi bi-shield-check"></i> SL→BE
+  </button>`;
+}
+
+async function refreshOpenPositions() {
+  const tbody  = document.getElementById('open-positions-tbody');
+  const badge  = document.getElementById('positions-count');
+  try {
+    const r    = await fetch('/api/positions');
+    const data = await r.json();
+    const positions = data.positions || [];
+    badge.textContent = positions.length;
+
+    if (!positions.length) {
+      tbody.innerHTML = '<tr><td colspan="12" class="text-center text-secondary py-3">Aucune position ouverte sur Ouinex</td></tr>';
+      return;
+    }
+
+    // Stocke les positions enrichies pour la modal (indexé par margin_position_id)
+    window._openPositions = {};
+    tbody.innerHTML = positions.map((p, idx) => {
+      const pnl    = typeof p.pnl === 'number' ? p.pnl : null;
+      const pnlCls = pnl !== null ? (pnl >= 0 ? 'text-success' : 'text-danger') : '';
+      const pid    = p.margin_position_id || '';
+      const rowKey = pid || `idx-${idx}`;
+      window._openPositions[rowKey] = p;
+      const slBtn  = renderSlBeButton(pid, p.entry_price, p.stop_loss, p.side);
+      const strat = strategyLabel(p);
+      const posScenarioCell = manualOrScenarioBadge(p);
+      // TP1/TP2/TP3 : prend les valeurs DB si dispo, sinon fallback take_profit Ouinex pour TP1
+      const tp1 = (p.tp1 != null) ? p.tp1 : p.take_profit;
+      const tp2 = p.tp2;
+      const tp3 = p.tp3;
+      const tradeIdCell = (p.trade_id != null) ? `<strong>#${p.trade_id}</strong>` : '<span class="text-secondary">—</span>';
+      // Badge mode
+      const posMode = (p.mode || 'demo').toLowerCase();
+      const modeBadgeCls = posMode === 'live' ? 'bg-warning text-dark'
+                         : posMode === 'demo' ? 'bg-info text-dark'
+                         : 'bg-secondary';
+      const modeBadge = `<span class="badge ${modeBadgeCls}">${posMode}</span>`;
+      // P&L pts (vrais points)
+      const pnlPts = (typeof p.pnl_pts === 'number') ? p.pnl_pts : null;
+      const pnlPtsCls = pnlPts !== null ? (pnlPts >= 0 ? 'text-success' : 'text-danger') : '';
+      return `<tr class="pos-row" data-rowkey="${rowKey}" style="cursor:pointer">
+        <td>${tradeIdCell}</td>
+        <td><strong>${p.instrument_id}</strong></td>
+        <td>${sideBadge(p.side)}</td>
+        <td><small>${strat}</small></td>
+        <td>${posScenarioCell}</td>
+        <td>${modeBadge}</td>
+        <td>${fmtPxAuto(p.entry_price)}</td>
+        <td>${fmtPxAuto(p.stop_loss)}</td>
+        <td>${fmtPxAuto(tp1)}</td>
+        <td>${tp2 != null ? fmtPxAuto(tp2) : '—'}</td>
+        <td>${tp3 != null ? fmtPxAuto(tp3) : '—'}</td>
+        <td class="${pnlPtsCls}">${pnlPts !== null ? fmtNum(pnlPts, 1) : '—'}</td>
+        <td class="${pnlCls}">${pnl !== null ? fmtNum(pnl, 2) + ' €' : '—'}</td>
+        <td class="text-nowrap pos-actions">
+          ${slBtn}
+          <button class="btn btn-sm btn-outline-danger pos-close-btn" data-pid="${pid}" title="Fermer la position immédiatement">
+            <i class="bi bi-x-circle"></i> Close
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    // Wire les handlers après render (event delegation simple : 1 listener par bouton)
+    tbody.querySelectorAll('.pos-close-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); closePosition(btn.dataset.pid, btn); });
+    });
+    tbody.querySelectorAll('.pos-sl-be-btn:not([disabled])').forEach(btn => {
+      btn.addEventListener('click', (e) => { e.stopPropagation(); slToBe(btn.dataset.pid, btn); });
+    });
+    // Click sur la ligne (hors colonne Actions) → ouvre la modal détails
+    tbody.querySelectorAll('.pos-row').forEach(tr => {
+      tr.addEventListener('click', (e) => {
+        if (e.target.closest('.pos-actions')) return;
+        openPositionDetailModal(tr.dataset.rowkey);
+      });
+    });
+  } catch(e) { console.error('positions error:', e); }
+}
+
+// Confirme via clic-pour-armer + 2e clic (window.confirm() est bloqué dans
+// l'APK Android WebView qui n'installe pas de WebChromeClient).
+// Why: cf. memory `android_apk_rebuild.md` — éviter un rebuild pour un fix UI.
+function xnArmOrFire(btn, label, fire) {
+  if (btn.dataset.xnArmed === '1') {
+    clearTimeout(btn._xnDisarm);
+    delete btn.dataset.xnArmed;
+    fire();
+    return;
+  }
+  btn.dataset.xnArmed = '1';
+  btn.dataset.xnOrigHtml  = btn.innerHTML;
+  btn.dataset.xnOrigClass = btn.className;
+  btn.className = btn.className
+    .replace(/btn-outline-(danger|warning|primary|secondary|success)/, 'btn-warning');
+  btn.innerHTML = '<i class="bi bi-question-circle"></i> ' + label;
+  btn._xnDisarm = setTimeout(() => {
+    delete btn.dataset.xnArmed;
+    btn.className = btn.dataset.xnOrigClass;
+    btn.innerHTML = btn.dataset.xnOrigHtml;
+  }, 3000);
+}
+
+async function closePosition(pid, btn) {
+  if (!pid) return;
+  if (btn.dataset.xnArmed !== '1') {
+    xnArmOrFire(btn, 'Confirmer Close ?', () => closePosition(pid, btn));
+    return;
+  }
+  clearTimeout(btn._xnDisarm); delete btn.dataset.xnArmed;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+  try {
+    const r = await fetch(`/api/positions/${pid}/close`, {method: 'POST'});
+    const data = await r.json();
+    if (data.ok) {
+      btn.classList.remove('btn-outline-danger'); btn.classList.add('btn-success');
+      btn.innerHTML = '<i class="bi bi-check2"></i> Fermée';
+      setTimeout(refreshOpenPositions, 1500);
+    } else {
+      btn.disabled = false; btn.innerHTML = '<i class="bi bi-x-circle"></i> Close';
+      alert("Erreur fermeture : " + (data.error || 'inconnue'));
+    }
+  } catch(e) {
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-x-circle"></i> Close';
+    alert("Erreur réseau : " + e.message);
+  }
+}
+
+// ─── Modal détails d'une position ouverte ──────────────────────────────────
+function openPositionDetailModal(rowKey) {
+  const p = (window._openPositions || {})[rowKey];
+  if (!p) return;
+
+  const fmtDate = (iso) => {
+    if (!iso) return '<span class="text-muted">— pas de trade journalisé</span>';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      const dd = d.toLocaleString('fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      // Durée depuis ouverture
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      const h = Math.floor(diffMin / 60), m = diffMin % 60;
+      const since = h > 0 ? `${h}h${m.toString().padStart(2,'0')}` : `${m}min`;
+      return `${dd} <span class="text-secondary">(il y a ${since})</span>`;
+    } catch { return iso; }
+  };
+
+  const strat = strategyLabel(p) === '—' ? '<span class="text-muted">—</span>' : strategyLabel(p);
+  const scenCell = (!p.scenario && (p.strategy || '').toUpperCase() !== 'MANUAL')
+    ? '<span class="text-muted">—</span>'
+    : manualOrScenarioBadge(p);
+
+  const pnl = typeof p.pnl === 'number' ? p.pnl : null;
+  const pnlCls = pnl !== null ? (pnl >= 0 ? 'text-success' : 'text-danger') : '';
+  const pnlTxt = pnl !== null ? (fmtNum(pnl, 2) + ' $') : '—';
+
+  const tp1 = (p.tp1 != null) ? p.tp1 : p.take_profit;
+  const reasoning = (p.reasoning || '').trim();
+  const conf = p.confidence;
+
+  document.getElementById('pos-detail-title').innerHTML =
+    `<strong>${p.instrument_id}</strong> ${sideBadge(p.side)} <small class="text-secondary ms-2">Détails du trade</small>`;
+
+  document.getElementById('pos-detail-body').innerHTML = `
+    <div class="row g-3 small">
+      <div class="col-12">
+        <div class="border border-secondary rounded p-2 bg-black">
+          <div class="text-secondary small mb-1"><i class="bi bi-clock me-1"></i>Date et heure d'ouverture</div>
+          <div class="fs-6">${fmtDate(p.opened_at)}</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">Stratégie</div>
+        <div class="fw-bold">${strat}</div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">Scénario</div>
+        <div>${scenCell}</div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">Sens</div>
+        <div>${sideBadge(p.side)}</div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">Volume</div>
+        <div>${p.amount != null ? fmtNum(p.amount, 4) : (p.trade_volume != null ? fmtNum(p.trade_volume, 4) : '—')}</div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">Entrée (Ouinex)</div>
+        <div>${fmtPxAuto(p.entry_price)}</div>
+      </div>
+      <div class="col-sm-6">
+        <div class="text-secondary">P&L flottant</div>
+        <div class="${pnlCls} fw-bold">${pnlTxt}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">SL</div>
+        <div>${fmtPxAuto(p.stop_loss)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP1</div>
+        <div>${fmtPxAuto(tp1)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP2</div>
+        <div>${p.tp2 != null ? fmtPxAuto(p.tp2) : '—'}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP3</div>
+        <div>${p.tp3 != null ? fmtPxAuto(p.tp3) : '—'}</div>
+      </div>
+      ${conf != null ? `
+        <div class="col-sm-6">
+          <div class="text-secondary">Confiance IA</div>
+          <div>${conf}/10</div>
+        </div>` : ''}
+      ${p.margin_position_id ? `
+        <div class="col-sm-6">
+          <div class="text-secondary">Margin position ID</div>
+          <div class="text-muted small font-monospace">${p.margin_position_id}</div>
+        </div>` : ''}
+      ${reasoning ? `
+        <div class="col-12">
+          <div class="text-secondary mt-2">Raisonnement</div>
+          <div class="border border-secondary rounded p-2 bg-black small" style="white-space:pre-wrap">${reasoning.replace(/</g,'&lt;')}</div>
+        </div>` : ''}
+    </div>
+  `;
+  const modalEl = document.getElementById('pos-detail-modal');
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CLOSED TRADE DETAIL MODAL
+// ═══════════════════════════════════════════════════════════════════════════
+function openClosedTradeDetailModal(tradeId) {
+  const t = (window._closedTrades || {})[tradeId];
+  if (!t) return;
+
+  const fmtDate = (iso) => {
+    if (!iso) return '<span class="text-muted">—</span>';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      return d.toLocaleString('fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch { return iso; }
+  };
+
+  const duration = (start, end) => {
+    if (!start || !end) return '—';
+    try {
+      const a = new Date(start), b = new Date(end);
+      const minutes = Math.floor((b - a) / 60000);
+      if (minutes < 60) return `${minutes} min`;
+      const h = Math.floor(minutes / 60), m = minutes % 60;
+      return `${h}h${m.toString().padStart(2,'0')}`;
+    } catch { return '—'; }
+  };
+
+  const tranches = t._group || [t];
+  const isGroup = tranches.length > 1;
+
+  // Agrégats sur tranches
+  const totalPnlPts = tranches.reduce((s, x) => s + (x.pnl_pts ?? x.profit ?? 0), 0);
+  const totalPnlEur = tranches.reduce((s, x) => s + (x.profit_eur ?? 0), 0);
+  const pnlPtsCls = totalPnlPts > 0 ? 'text-success' : totalPnlPts < 0 ? 'text-danger' : '';
+  const pnlEurCls = totalPnlEur > 0 ? 'text-success' : totalPnlEur < 0 ? 'text-danger' : '';
+
+  // TPs des tranches (un par tranche, ou les 3 du single)
+  let tp1, tp2, tp3;
+  if (isGroup) {
+    const tps = new Set();
+    for (const x of tranches) {
+      for (const v of [x.take_profit_1, x.take_profit_2, x.take_profit_3]) {
+        if (v != null && !isNaN(parseFloat(v))) tps.add(parseFloat(v));
+      }
+    }
+    const side = (t.side || '').toUpperCase();
+    const sorted = [...tps].sort((a, b) => side === 'BUY' ? (a - b) : (b - a));
+    tp1 = sorted[0]; tp2 = sorted[1]; tp3 = sorted[2];
+  } else {
+    tp1 = t.take_profit_1; tp2 = t.take_profit_2; tp3 = t.take_profit_3;
+  }
+
+  const strat = strategyLabel(t) === '—' ? '<span class="text-muted">—</span>' : strategyLabel(t);
+  const scenCell = manualOrScenarioBadge(t);
+  const reasoning = (t.reasoning || '').trim();
+  const conf = t.confidence;
+  const result = t.result || t.status;
+  const m = (t.mode || (t.is_demo === 0 ? 'demo' : 'simu')).toLowerCase();
+  const modeBadge = m === 'live'
+    ? '<span class="badge bg-warning text-dark">LIVE</span>'
+    : m === 'demo'
+      ? '<span class="badge bg-info text-dark">DEMO</span>'
+      : '<span class="badge bg-secondary">SIMU</span>';
+
+  document.getElementById('pos-detail-title').innerHTML =
+    `<strong>${t.symbol}</strong> ${sideBadge(t.side)} <small class="text-secondary ms-2">Trade fermé #${t.id}${isGroup ? ` (+${tranches.length-1} tranches)` : ''}</small>`;
+
+  document.getElementById('pos-detail-body').innerHTML = `
+    <div class="row g-3 small">
+      <div class="col-sm-6">
+        <div class="border border-secondary rounded p-2 bg-black">
+          <div class="text-secondary small mb-1"><i class="bi bi-clock me-1"></i>Ouverture</div>
+          <div>${fmtDate(t.timestamp)}</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="border border-secondary rounded p-2 bg-black">
+          <div class="text-secondary small mb-1"><i class="bi bi-clock-history me-1"></i>Clôture</div>
+          <div>${fmtDate(t.closed_at)}</div>
+          <div class="text-secondary small">Durée : ${duration(t.timestamp, t.closed_at)}</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Stratégie</div>
+        <div class="fw-bold">${strat}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Scénario</div>
+        <div>${scenCell}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Mode</div>
+        <div>${modeBadge}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Sens</div>
+        <div>${sideBadge(t.side)}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Volume</div>
+        <div>${tranches.reduce((s,x) => s + (parseFloat(x.volume) || 0), 0).toFixed(4)}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-secondary">Résultat</div>
+        <div>${resultBadge(result)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">Entrée</div>
+        <div>${fmtPxAuto(t.entry_price)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">Sortie</div>
+        <div>${fmtPxAuto(t.exit_price)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">P&L pts</div>
+        <div class="${pnlPtsCls} fw-bold">${fmtNum(totalPnlPts, 2)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">P&L €</div>
+        <div class="${pnlEurCls} fw-bold">${(totalPnlEur >= 0 ? '+' : '') + totalPnlEur.toFixed(2)} €</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">SL</div>
+        <div>${fmtPxAuto(t.stop_loss)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP1</div>
+        <div>${fmtPxAuto(tp1)}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP2</div>
+        <div>${tp2 != null ? fmtPxAuto(tp2) : '—'}</div>
+      </div>
+      <div class="col-sm-3">
+        <div class="text-secondary">TP3</div>
+        <div>${tp3 != null ? fmtPxAuto(tp3) : '—'}</div>
+      </div>
+      ${t.risk_reward != null ? `
+        <div class="col-sm-4">
+          <div class="text-secondary">R:R prévu</div>
+          <div>${fmtNum(t.risk_reward, 2)}</div>
+        </div>` : ''}
+      ${conf != null ? `
+        <div class="col-sm-4">
+          <div class="text-secondary">Confiance IA</div>
+          <div>${conf}/10</div>
+        </div>` : ''}
+      ${t.order_id ? `
+        <div class="col-sm-12">
+          <div class="text-secondary small">Order ID</div>
+          <div class="text-muted small font-monospace">${t.order_id}</div>
+        </div>` : ''}
+      ${isGroup ? `
+        <div class="col-12 mt-2">
+          <div class="text-secondary small">Tranches du groupe</div>
+          <div class="border border-secondary rounded p-2 bg-black small">
+            ${tranches.map(x => `<div>#${x.id} vol=${fmtNum(parseFloat(x.volume), 4)} TP=${fmtPxAuto(x.take_profit_1)} → ${x.result || x.status} ${x.pnl_pts != null ? `(${fmtNum(x.pnl_pts, 2)} pts)` : ''}</div>`).join('')}
+          </div>
+        </div>` : ''}
+      ${reasoning ? `
+        <div class="col-12 mt-2">
+          <div class="text-secondary">Raisonnement</div>
+          <div class="border border-secondary rounded p-2 bg-black small" style="white-space:pre-wrap">${reasoning.replace(/</g,'&lt;')}</div>
+        </div>` : ''}
+    </div>
+  `;
+  const modalEl = document.getElementById('pos-detail-modal');
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+async function slToBe(pid, btn) {
+  if (!pid) return;
+  if (btn.dataset.xnArmed !== '1') {
+    xnArmOrFire(btn, 'Confirmer SL=BE ?', () => slToBe(pid, btn));
+    return;
+  }
+  clearTimeout(btn._xnDisarm); delete btn.dataset.xnArmed;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+  try {
+    const r = await fetch(`/api/positions/${pid}/sl-to-be`, {method: 'POST'});
+    const data = await r.json();
+    if (data.ok) {
+      btn.classList.remove('btn-outline-warning'); btn.classList.add('btn-success');
+      btn.innerHTML = '<i class="bi bi-check2"></i> SL=BE';
+      setTimeout(refreshOpenPositions, 1500);
+    } else {
+      btn.disabled = false; btn.innerHTML = '<i class="bi bi-shield-check"></i> SL→BE';
+      alert("Erreur SL→BE : " + (data.error || 'inconnue'));
+    }
+  } catch(e) {
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-shield-check"></i> SL→BE';
+    alert("Erreur réseau : " + e.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  KPI UPDATE
+// ═══════════════════════════════════════════════════════════════════════════
+function updateKPIs(summary) {
+  const pnl   = summary.total_pnl_pts;
+  const pnlEl = document.getElementById('kpi-pnl');
+  pnlEl.textContent = fmtNum(pnl, 1) + ' pts';
+  pnlEl.className = 'kpi-value fw-bold fs-4 ' + (pnl >= 0 ? 'text-success' : 'text-danger');
+
+  const pnlEur   = summary.total_pnl_eur || 0;
+  const pnlEurEl = document.getElementById('kpi-pnl-eur');
+  if (pnlEurEl) {
+    pnlEurEl.textContent = fmtNum(pnlEur, 2) + ' €';
+    pnlEurEl.className = 'kpi-value fw-bold fs-4 ' + (pnlEur >= 0 ? 'text-success' : 'text-danger');
+    const meta = document.getElementById('kpi-pnl-eur-meta');
+    if (meta) {
+      const usd = summary.total_pnl_usd || 0;
+      const rate = summary.eur_usd_rate || 1.17;
+      meta.textContent = `${fmtNum(usd, 2)} $ @ ${rate.toFixed(4)}`;
+    }
+  }
+
+  document.getElementById('kpi-winrate').textContent = (summary.win_rate || 0).toFixed(1) + '%';
+  document.getElementById('kpi-total').textContent   = summary.total_trades || 0;
+
+  const bestEl = document.getElementById('kpi-best');
+  bestEl.textContent = fmtNum(summary.best_trade, 1) + ' pts';
+
+  const worstEl = document.getElementById('kpi-worst');
+  worstEl.textContent = fmtNum(summary.worst_trade, 1) + ' pts';
+
+  document.getElementById('kpi-wl').textContent = `${summary.wins || 0} / ${summary.losses || 0}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FETCH TRADES + SUMMARY
+// ═══════════════════════════════════════════════════════════════════════════
+async function fetchTrades() {
+  const period   = getCurrentPeriod();
+  const scenario = state.scenario;
+  const status   = state.status;
+  const mode     = state.mode;
+
+  const url    = `/api/trades?period=${encodeURIComponent(period)}&scenario=${encodeURIComponent(scenario)}&status=${encodeURIComponent(status)}&mode=${encodeURIComponent(mode)}`;
+  const sumUrl = `/api/summary?period=${encodeURIComponent(period)}&mode=${encodeURIComponent(mode)}`;
+
+  try {
+    const [tradesResp, sumResp] = await Promise.all([fetch(url), fetch(sumUrl)]);
+    const trades  = await tradesResp.json();
+    const summary = await sumResp.json();
+
+    updateKPIs(summary);
+    updateCharts(summary);
+    refreshOpenPositions();       // source : Ouinex live via /api/positions
+    refreshClosedTable(trades);
+
+    document.getElementById('last-refresh').textContent =
+      'Actualisé : ' + new Date().toLocaleTimeString('fr-FR');
+  } catch (e) {
+    console.error('Erreur fetch trades:', e);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  LOGS
+// ═══════════════════════════════════════════════════════════════════════════
+async function fetchLogs() {
+  const lines   = document.getElementById('log-lines-count').value;
+  const level   = document.getElementById('log-level-filter').value;
+  const autoScroll = document.getElementById('log-autoscroll').checked;
+
+  try {
+    const resp = await fetch(`/api/logs?lines=${lines}`);
+    const data = await resp.json();
+
+    document.getElementById('log-file-name').textContent = data.file || '—';
+
+    let logLines = data.lines || [];
+
+    // Filtre par niveau
+    if (level !== 'ALL') {
+      logLines = logLines.filter(l => l.toUpperCase().includes(level));
+    }
+
+    // Colorisation
+    const html = logLines.map(line => {
+      const lu = line.toUpperCase();
+      let cls = '';
+      if (lu.includes('ERROR') || lu.includes('CRITICAL') || lu.startsWith('TRACEBACK') || lu.startsWith('  FILE ') || lu.startsWith('  '))
+                                                              cls = 'log-error';
+      else if (lu.includes('WARNING') || lu.includes('WARN')) cls = 'log-warning';
+      else if (lu.includes('SUCCESS'))                        cls = 'log-success';
+      else if (lu.includes('INFO'))                           cls = 'log-info';
+      const escaped = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return `<span class="${cls}">${escaped}</span>`;
+    }).join('\n');
+
+    const viewer = document.getElementById('log-viewer');
+    viewer.innerHTML = html;
+
+    document.getElementById('log-count').textContent = logLines.length + ' lignes';
+    document.getElementById('log-refresh-ts').textContent =
+      'Actualisé : ' + new Date().toLocaleTimeString('fr-FR');
+
+    if (autoScroll) {
+      viewer.scrollTop = viewer.scrollHeight;
+    }
+  } catch (e) {
+    console.error('Erreur fetch logs:', e);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  EVENT LISTENERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Boutons période
+document.querySelectorAll('.period-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.period    = btn.dataset.period;
+    state.customFrom = '';
+    state.customTo   = '';
+    document.getElementById('date-from').value = '';
+    document.getElementById('date-to').value   = '';
+    fetchTrades();
+  });
+});
+
+// Plage personnalisée
+document.getElementById('btn-custom-range').addEventListener('click', () => {
+  const from = document.getElementById('date-from').value;
+  const to   = document.getElementById('date-to').value;
+  if (from && to) {
+    state.customFrom = from;
+    state.customTo   = to;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    fetchTrades();
+  }
+});
+
+// Filtres scénario / statut / mode
+document.getElementById('filter-scenario').addEventListener('change', e => {
+  state.scenario = e.target.value;
+  fetchTrades();
+});
+document.getElementById('filter-status').addEventListener('change', e => {
+  state.status = e.target.value;
+  fetchTrades();
+});
+document.getElementById('filter-mode').addEventListener('change', e => {
+  state.mode = e.target.value;
+  fetchTrades();
+});
+
+// Refresh manuel
+document.getElementById('btn-refresh').addEventListener('click', () => {
+  fetchTrades();
+  fetchLogs();
+});
+
+// Filtre niveau logs
+document.getElementById('log-level-filter').addEventListener('change', fetchLogs);
+document.getElementById('log-lines-count').addEventListener('change', fetchLogs);
+
+// Activation des timers selon l'onglet actif
+document.getElementById('tab-trades-btn').addEventListener('shown.bs.tab', () => {
+  clearInterval(logsTimer);
+  if (!tradesTimer) tradesTimer = setInterval(fetchTrades, 5000);
+  fetchTrades();
+});
+document.getElementById('tab-logs-btn').addEventListener('shown.bs.tab', () => {
+  clearInterval(tradesTimer); tradesTimer = null;
+  if (!logsTimer) logsTimer = setInterval(fetchLogs, 3000);
+  fetchLogs();
+});
+document.getElementById('tab-strategies-btn').addEventListener('shown.bs.tab', () => {
+  clearInterval(tradesTimer); tradesTimer = null;
+  clearInterval(logsTimer);   logsTimer   = null;
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  COÛTS API — state & charts
+// ═══════════════════════════════════════════════════════════════════════════
+const costsState = { days: 1 };
+let costsDailyChart   = null;
+let costsProjectChart = null;
+let costsTimer        = null;
+
+function fmtUsd(v) {
+  if (v === null || v === undefined) return '—';
+  const n = parseFloat(v);
+  if (isNaN(n)) return '—';
+  if (n < 0.001) return '$' + (n * 1000).toFixed(4) + 'm';  // millicents
+  return '$' + n.toFixed(4);
+}
+
+function fmtTokens(v) {
+  if (!v && v !== 0) return '—';
+  if (v >= 1_000_000) return (v/1_000_000).toFixed(2) + 'M';
+  if (v >= 1_000)     return (v/1_000).toFixed(1) + 'k';
+  return String(v);
+}
+
+function initCostsCharts() {
+  const isDark    = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+
+  costsDailyChart = new Chart(document.getElementById('costs-daily-chart').getContext('2d'), {
+    type: 'bar',
+    data: { labels: [], datasets: [
+      { label: 'XnTrader', data: [], backgroundColor: '#0d6efd' },
+    ]},
+    options: { responsive: true,
+      scales: { x: { stacked: true, grid: { color: gridColor }, ticks: { maxTicksLimit: 10 } },
+                y: { stacked: true, grid: { color: gridColor },
+                     ticks: { callback: v => '$' + v.toFixed(4) } } },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toFixed(6)}` } } }
+    }
+  });
+
+  costsProjectChart = new Chart(document.getElementById('costs-project-chart').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: [], datasets: [{ data: [],
+      backgroundColor: ['#0d6efd', '#6f42c1', '#20c997', '#dc3545'],
+      hoverOffset: 4 }] },
+    options: { responsive: true,
+      plugins: { legend: { position: 'right', labels: { boxWidth: 12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: $${ctx.raw.toFixed(6)}` } } }
+    }
+  });
+}
+
+async function fetchCostsData() {
+  const { days } = costsState;
+  try {
+    const [rawResp, sumResp] = await Promise.all([
+      fetch(`/api/costs?days=${days}`),
+      fetch(`/api/costs-summary?days=${days}`),
+    ]);
+    const raw = await rawResp.json();
+    const sum = await sumResp.json();
+
+    // KPIs
+    document.getElementById('costs-kpi-total').textContent  = fmtUsd(sum.total_usd);
+    document.getElementById('costs-kpi-calls').textContent  = sum.total_calls || 0;
+    document.getElementById('costs-kpi-input').textContent  = fmtTokens(sum.total_input);
+    document.getElementById('costs-kpi-output').textContent = fmtTokens(sum.total_output);
+
+    // Daily bar chart — empilé par projet
+    if (costsDailyChart) {
+      const series = sum.daily_series || [];
+      const days_labels = series.map(d => d.date);
+      const byProject = sum.by_project || {};
+      // Reconstruit les séries journalières par projet depuis les raw calls
+      const dailyByProject = {};
+      raw.forEach(r => {
+        const d = r.timestamp.slice(0,10);
+        if (!dailyByProject[d]) dailyByProject[d] = {};
+        const p = r.project || '?';
+        dailyByProject[d][p] = (dailyByProject[d][p] || 0) + (r.cost_usd || 0);
+      });
+      const allDays = [...new Set(raw.map(r => r.timestamp.slice(0,10)))].sort();
+      const projects = Object.keys(byProject);
+      costsDailyChart.data.labels = allDays;
+      costsDailyChart.data.datasets = projects.map((p, i) => ({
+        label: p,
+        data: allDays.map(d => dailyByProject[d]?.[p] || 0),
+        backgroundColor: ['#0d6efd','#6f42c1','#20c997','#dc3545'][i % 4],
+      }));
+      costsDailyChart.update();
+    }
+
+    // Doughnut par projet
+    if (costsProjectChart) {
+      const bp = sum.by_project || {};
+      costsProjectChart.data.labels = Object.keys(bp);
+      costsProjectChart.data.datasets[0].data = Object.values(bp).map(v => v.cost_usd || 0);
+      costsProjectChart.update();
+    }
+
+    // Table par modèle
+    const modelTbody = document.getElementById('costs-model-tbody');
+    const bm = sum.by_model || {};
+    modelTbody.innerHTML = Object.entries(bm)
+      .sort((a,b) => b[1].cost_usd - a[1].cost_usd)
+      .map(([model, v]) => {
+        const shortModel = model.replace('claude-','').replace('-20251001','');
+        return `<tr>
+          <td><code class="small">${shortModel}</code></td>
+          <td>${v.calls}</td>
+          <td class="text-info">${fmtTokens(v.input_tokens)}</td>
+          <td class="text-info">${fmtTokens(v.output_tokens)}</td>
+          <td class="text-warning">${fmtUsd(v.cost_usd)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" class="text-center text-secondary py-2">Aucune donnée</td></tr>';
+
+    // Table par contexte + projet
+    const ctxTbody = document.getElementById('costs-context-tbody');
+    const bc = sum.by_context || {};
+    // On regroupe context+project depuis les raw calls
+    const ctxProj = {};
+    raw.forEach(r => {
+      const key = `${r.context||'—'}|||${r.project||'?'}`;
+      if (!ctxProj[key]) ctxProj[key] = { ctx: r.context||'—', proj: r.project||'?', calls: 0, cost: 0 };
+      ctxProj[key].calls++;
+      ctxProj[key].cost += r.cost_usd || 0;
+    });
+    ctxTbody.innerHTML = Object.values(ctxProj)
+      .sort((a,b) => b.cost - a.cost)
+      .map(v => {
+        const projColor = v.proj === 'XnTrader' ? 'text-primary' : 'text-purple';
+        return `<tr>
+          <td>${v.ctx}</td>
+          <td><span class="badge bg-secondary">${v.proj}</span></td>
+          <td>${v.calls}</td>
+          <td class="text-warning">${fmtUsd(v.cost)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4" class="text-center text-secondary py-2">Aucune donnée</td></tr>';
+
+    document.getElementById('last-refresh').textContent = 'Actualisé : ' + new Date().toLocaleTimeString('fr-FR');
+  } catch(e) { console.error('Costs fetch error:', e); }
+}
+
+document.querySelectorAll('.costs-period-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.costs-period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    costsState.days = parseInt(btn.dataset.days);
+    fetchCostsData();
+  });
+});
+document.getElementById('costs-btn-refresh').addEventListener('click', fetchCostsData);
+
+document.getElementById('tab-costs-btn').addEventListener('shown.bs.tab', () => {
+  clearInterval(tradesTimer); tradesTimer = null;
+  clearInterval(logsTimer);   logsTimer   = null;
+  if (!costsTimer) costsTimer = setInterval(fetchCostsData, 15000);
+  fetchCostsData();
+});
+// Stoppe costsTimer sur les autres tabs
+['tab-trades-btn','tab-logs-btn','tab-strategies-btn'].forEach(id => {
+  document.getElementById(id).addEventListener('shown.bs.tab', () => {
+    clearInterval(costsTimer); costsTimer = null;
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  BRIEFINGS IVT
+// ═══════════════════════════════════════════════════════════════════════════
+
+const BIAS_BADGE = {
+  HAUSSIER: '<span class="badge bg-success">↑ Haussier</span>',
+  BAISSIER: '<span class="badge bg-danger">↓ Baissier</span>',
+  NEUTRE:   '<span class="badge bg-secondary">→ Neutre</span>',
+};
+
+async function fetchBriefs() {
+  const days     = document.getElementById('briefs-days').value;
+  const coach    = document.getElementById('briefs-coach').value;
+  const index    = document.getElementById('briefs-index').value;
+  const category = document.getElementById('briefs-category').value;
+
+  const params = new URLSearchParams({ days, coach, index, category });
+  const r = await fetch('/api/briefs?' + params);
+  let briefs = await r.json();
+
+  // Filtre par numéro de brief (recherche rapide). Match exact si chiffres entiers,
+  // sinon match préfixe (ex "63" → matche #631, #632…).
+  const idSearch = (document.getElementById('briefs-id-search').value || '').trim();
+  if (idSearch) {
+    if (/^\d+$/.test(idSearch)) {
+      const target = parseInt(idSearch, 10);
+      briefs = briefs.filter(b => b.id === target || String(b.id).startsWith(idSearch));
+    }
+  }
+
+  const container = document.getElementById('briefs-container');
+
+  if (!briefs.length) {
+    container.innerHTML = `<div class="col-12 text-center text-secondary py-5">
+      <i class="bi bi-inbox fs-2"></i>
+      <div class="mt-2">Aucun briefing trouvé pour ces critères.</div>
+    </div>`;
+    return;
+  }
+
+  // Barre du jour
+  const today = briefs.filter(b => b.date === new Date().toISOString().slice(0,10));
+  const todayBar = document.getElementById('briefs-today-bar');
+  const todayText = document.getElementById('briefs-today-text');
+  if (today.length) {
+    todayText.innerHTML = today.map(b =>
+      `<strong>${b.coach}</strong> (${b.category})`
+    ).join(' · ');
+    todayBar.style.display = '';
+  } else {
+    todayBar.style.display = 'none';
+  }
+
+  // Délégation clic : facade vidéo brief → swap par iframe muted SEULEMENT
+  // au clic explicite. Évite l'autoplay audio Android WebView qui ignorait
+  // les query params SproutVideo (?autoplay=false / muted=true).
+  if (!container._briefVideoBound) {
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('.brief-video-facade');
+      if (!btn) return;
+      const url = btn.dataset.videoUrl;
+      if (!url) return;
+      const parent = btn.parentElement;
+      const sep = url.includes('?') ? '&' : '?';
+      parent.innerHTML = `<iframe src="${url}${sep}autoplay=true&muted=true&playsinline=true"
+        style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+        allowfullscreen allow="fullscreen"></iframe>`;
+    });
+    container._briefVideoBound = true;
+  }
+
+  container.innerHTML = briefs.map(b => {
+    const bias     = b.bias || {};
+    const indices  = Array.isArray(b.indices_covered) ? b.indices_covered : [];
+    const watches  = Array.isArray(b.watchpoints) ? b.watchpoints : [];
+    const biasBadges = indices.map(idx =>
+      bias[idx] ? `<span class="me-1 small">${idx}: ${BIAS_BADGE[bias[idx]] || bias[idx]}</span>` : ''
+    ).join('');
+
+    const coachColor = {
+      benj: 'primary', ludo: 'info', rodolphe: 'warning',
+      romain: 'success', nico: 'purple', ivt: 'secondary',
+    }[b.coach?.toLowerCase()] || 'secondary';
+
+    return `
+    <div class="col-12 col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
+          <div>
+            <span class="badge bg-secondary me-2" title="ID brief en DB — utilisable dans la recherche">#${b.id}</span>
+            <span class="badge bg-${coachColor} me-2">${b.coach}</span>
+            <span class="badge bg-dark me-1">${b.category}</span>
+            ${b.source_type === 'replay' ? '<span class="badge bg-danger"><i class="bi bi-camera-video-fill"></i> Vidéo</span>' : '<span class="badge bg-info text-dark"><i class="bi bi-file-text-fill"></i> Article</span>'}
+          </div>
+          <small class="text-secondary">${b.date}</small>
+        </div>
+        <div class="card-body pb-2">
+          <h6 class="card-title mb-2">${b.title}</h6>
+
+          ${biasBadges ? `<div class="mb-2">${biasBadges}</div>` : ''}
+
+          <p class="card-text small text-secondary mb-2" style="line-height:1.5">
+            ${b.summary || '<em>Résumé non disponible</em>'}
+          </p>
+
+          ${b.scenario_main ? `
+          <div class="mb-1">
+            <span class="badge bg-success-subtle text-success-emphasis me-1">✓ Principal</span>
+            <small>${b.scenario_main}</small>
+          </div>` : ''}
+
+          ${b.scenario_alt ? `
+          <div class="mb-1">
+            <span class="badge bg-warning-subtle text-warning-emphasis me-1">⚡ Alternatif</span>
+            <small>${b.scenario_alt}</small>
+          </div>` : ''}
+
+          ${watches.length ? `
+          <div class="mt-2">
+            ${watches.map(w => `<span class="badge bg-secondary-subtle text-secondary-emphasis me-1 mb-1 small">${w}</span>`).join('')}
+          </div>` : ''}
+        </div>
+        ${b.video_url ? `
+        <div class="card-footer p-0 border-0" style="height:0;overflow:hidden;padding-bottom:56.25%;position:relative;background:#000;">
+          <button type="button" class="brief-video-facade" data-video-url="${b.video_url}"
+                  style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:linear-gradient(135deg,#1a1a1a,#000);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+            <i class="bi bi-play-circle-fill" style="font-size:3rem;color:#0d6efd;"></i>
+            <span style="font-size:0.9rem;opacity:0.85;">▶ Charger la vidéo (sans son)</span>
+          </button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  STRATEGY TOGGLES
+// ═══════════════════════════════════════════════════════════════════════════
+
+const STRATEGY_LABELS = {
+  MS4H: { label: 'MS4H', desc: 'IA Claude — multi-TF 4H/15M — close 4H (8/12/16/20h CET)', color: 'primary' },
+};
+
+async function loadStrategyStates() {
+  const r = await fetch('/api/strategies/status');
+  const states = await r.json();
+  const container = document.getElementById('strategy-toggles');
+  container.innerHTML = Object.entries(states).map(([name, enabled]) => {
+    const meta = STRATEGY_LABELS[name] || { label: name, desc: '', color: 'secondary' };
+    return `
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card border-${enabled ? meta.color : 'secondary'} h-100" id="strat-card-${name}">
+        <div class="card-body d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-semibold">${meta.label}</div>
+            <small class="text-secondary">${meta.desc}</small>
+          </div>
+          <div class="form-check form-switch mb-0 mt-1">
+            <input class="form-check-input" type="checkbox" role="switch"
+              id="toggle-${name}" ${enabled ? 'checked' : ''}
+              onchange="toggleStrategy('${name}', this)">
+          </div>
+        </div>
+        <div class="card-footer py-1 border-0">
+          <span class="badge bg-${enabled ? meta.color : 'secondary'}" id="strat-badge-${name}">
+            ${enabled ? 'ACTIVE' : 'INACTIVE'}
+          </span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleStrategy(name, checkbox) {
+  checkbox.disabled = true;
+  try {
+    const r = await fetch('/api/strategies/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    const data = await r.json();
+    const meta = STRATEGY_LABELS[name] || { color: 'secondary' };
+    const col  = data.enabled ? meta.color : 'secondary';
+    const card = document.getElementById(`strat-card-${name}`);
+    card.className = `card border-${col} h-100`;
+    const badge = document.getElementById(`strat-badge-${name}`);
+    badge.className = `badge bg-${col}`;
+    badge.textContent = data.enabled ? 'ACTIVE' : 'INACTIVE';
+    checkbox.checked = data.enabled;
+  } catch(e) {
+    checkbox.checked = !checkbox.checked; // rollback
+    console.error('Toggle strategy error:', e);
+  }
+  checkbox.disabled = false;
+}
+
+document.getElementById('tab-strategies-btn').addEventListener('shown.bs.tab', loadStrategyStates);
+
+
+async function populateBriefsCoaches() {
+  // Peuple <select id="briefs-coach"> depuis les coaches réellement présents
+  // en DB (cf. /api/briefs/coaches). Préserve la value sélectionnée si elle
+  // existe encore dans la nouvelle liste.
+  const sel = document.getElementById('briefs-coach');
+  if (!sel) return;
+  const prevValue = sel.value;
+  try {
+    const r = await fetch('/api/briefs/coaches?days=30');
+    if (!r.ok) return;
+    const coaches = await r.json();
+    // Reset : garde l'option "Tous" en tête
+    sel.innerHTML = '<option value="">Tous</option>';
+    coaches.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = (c.coach || '').toLowerCase();
+      opt.textContent = `${c.coach} (${c.n})`;
+      sel.appendChild(opt);
+    });
+    // Restaure la sélection si l'option existe encore
+    if (prevValue && Array.from(sel.options).some(o => o.value === prevValue)) {
+      sel.value = prevValue;
+    }
+  } catch (e) {
+    console.warn('populateBriefsCoaches KO :', e);
+  }
+}
+
+document.getElementById('tab-briefs-btn').addEventListener('shown.bs.tab', () => {
+  clearInterval(tradesTimer); tradesTimer = null;
+  clearInterval(logsTimer);   logsTimer   = null;
+  clearInterval(costsTimer);  costsTimer  = null;
+  populateBriefsCoaches();  // refresh la liste au cas où un nouveau coach a posté
+  fetchBriefs();
+});
+
+// Premier peuplement au load page (pas seulement à l'ouverture de l'onglet)
+document.addEventListener('DOMContentLoaded', populateBriefsCoaches);
+
+document.getElementById('briefs-refresh').addEventListener('click', fetchBriefs);
+['briefs-days','briefs-coach','briefs-index','briefs-category'].forEach(id => {
+  document.getElementById(id).addEventListener('change', fetchBriefs);
+});
+// Recherche par numéro de brief : déclenche avec debounce 200ms pour éviter
+// fetch à chaque touche. Enter valide immédiatement.
+{
+  const idInput = document.getElementById('briefs-id-search');
+  let _briefSearchTimer = null;
+  idInput.addEventListener('input', () => {
+    clearTimeout(_briefSearchTimer);
+    _briefSearchTimer = setTimeout(fetchBriefs, 200);
+  });
+  idInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(_briefSearchTimer);
+      fetchBriefs();
+    }
+  });
+}
+
+// ── Onglet Stratégie Semaine ─────────────────────────────────────────────────
+function dirBadge(d) {
+  if (d === 'ACHAT') return '<span class="badge bg-success">ACHAT</span>';
+  if (d === 'VENTE') return '<span class="badge bg-danger">VENTE</span>';
+  return '<span class="badge bg-secondary">NEUTRE</span>';
+}
+function rowsHtml(items) {
+  if (!items || !items.length) return '<tr><td colspan="5" class="text-center text-secondary py-3">Aucune donnée.</td></tr>';
+  return items.map(it => `
+    <tr>
+      <td><strong>${it.ticker || '—'}</strong></td>
+      <td>${dirBadge(it.direction)}</td>
+      <td><small class="text-secondary">${it.consensus || '—'}</small></td>
+      <td><small>${(it.key_levels || []).join(', ') || '—'}</small></td>
+      <td><small class="text-secondary">${it.summary || ''}</small></td>
+    </tr>`).join('');
+}
+async function fetchStrategy() {
+  try {
+    const r = await fetch('/api/strategy/weekly');
+    const meta = document.getElementById('strategy-meta');
+    const empty = document.getElementById('strategy-empty');
+    const tables = document.getElementById('strategy-tables');
+    if (r.status === 404) {
+      empty.classList.remove('d-none');
+      tables.classList.add('d-none');
+      meta.textContent = 'Synthèse pas encore générée — patience le service tourne.';
+      return;
+    }
+    const data = await r.json();
+    empty.classList.add('d-none');
+    tables.classList.remove('d-none');
+    const stale = data.cache_stale ? ' <span class="badge bg-warning text-dark">cache expiré</span>' : '';
+    const generated = (data.generated_at || '').replace('T', ' ').slice(0, 16);
+    meta.innerHTML = `${data.n_briefs || 0} briefing(s) · ${data.n_coaches || 0} coachs · ${data.lookback_days || 3}j · synthèse ${generated}${stale}`;
+    document.getElementById('strategy-indices').innerHTML = rowsHtml(data.indices);
+    document.getElementById('strategy-forex').innerHTML   = rowsHtml(data.forex);
+    document.getElementById('strategy-crypto').innerHTML  = rowsHtml(data.crypto);
+  } catch(e) { console.error('Strategy error:', e); }
+}
+document.getElementById('tab-strategy-btn').addEventListener('shown.bs.tab', fetchStrategy);
+document.getElementById('strategy-refresh').addEventListener('click', fetchStrategy);
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
+//  HEALTH / PROCESS STATUS
+// ═══════════════════════════════════════════════════════════════════════════
+const PROC_LABELS = {
+  runner: 'Runner', xnbrief: 'XnBrief', flask: 'Flask', tv_watchdog: 'TV'
+};
+
+async function fetchHealth() {
+  try {
+    const r = await fetch('/api/health');
+    const data = await r.json();
+    const procs = data.processes || {};
+    const container = document.getElementById('health-badges');
+    container.innerHTML = Object.entries(procs).map(([name, p]) => {
+      const label = PROC_LABELS[name] || name;
+      const cls   = p.running ? 'bg-success' : 'bg-danger';
+      const title = p.running ? `${label} OK (log: ${p.last_log})` : `${label} DOWN — ${p.crash_reason || '?'}`;
+      return `<span class="badge ${cls}" title="${title}" style="cursor:help">${label}</span>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function fetchActiveMode() {
+  try {
+    const r = await fetch('/api/mode');
+    if (!r.ok) return;
+    const d = await r.json();
+    const el = document.getElementById('active-mode');
+    if (!el) return;
+    el.textContent = d.label || d.mode.toUpperCase();
+    el.className = 'badge ms-2 ' + (
+      d.mode === 'live' ? 'bg-warning text-dark'
+      : d.mode === 'demo' ? 'bg-info text-dark'
+      : 'bg-secondary'
+    );
+    el.title = `Mode d'exécution actif : ${d.label}`;
+  } catch(e) {}
+}
+
+
+// Modal de détails d'une position ouverte (injectée dynamiquement)
+if (!document.getElementById('pos-detail-modal')) {
+  const _modalHtml = `
+    <div class="modal fade" id="pos-detail-modal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title" id="pos-detail-title">Détails du trade</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="pos-detail-body"></div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fermer</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', _modalHtml);
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  initCostsCharts();
+  initDataTable();
+  fetchTrades();
+  fetchHealth();
+  fetchActiveMode();
+  tradesTimer = setInterval(fetchTrades, 5000);
+  setInterval(fetchHealth, 30000);
+  setInterval(fetchActiveMode, 60000);
+});
+</script>
+</body>
+</html>

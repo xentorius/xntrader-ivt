@@ -1,0 +1,17 @@
+# vhost Apache pour exposer le dashboard XnTrader sur un (sous-)domaine.
+# 1. Remplacer dashboard.example.com par votre domaine
+# 2. Remplacer 5050 par votre DASHBOARD_PORT si différent
+# 3. sudo a2enmod proxy proxy_http
+# 4. sudo cp ce-fichier /etc/apache2/sites-available/xntrader.conf
+# 5. sudo a2ensite xntrader && sudo systemctl reload apache2
+# 6. HTTPS (recommandé) : sudo certbot --apache -d dashboard.example.com
+<VirtualHost *:80>
+    ServerName dashboard.example.com
+
+    ProxyPreserveHost On
+    ProxyPass        / http://127.0.0.1:5050/
+    ProxyPassReverse / http://127.0.0.1:5050/
+
+    ErrorLog  ${APACHE_LOG_DIR}/xntrader_error.log
+    CustomLog ${APACHE_LOG_DIR}/xntrader_access.log combined
+</VirtualHost>

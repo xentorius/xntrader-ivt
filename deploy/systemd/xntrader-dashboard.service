@@ -1,0 +1,26 @@
+# Template — placeholders remplacés par scripts/install_services.sh
+[Unit]
+Description=XnTrader Community Dashboard (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=__RUN_USER__
+Group=__RUN_USER__
+WorkingDirectory=__INSTALL_DIR__
+Environment=PYTHONPATH=__INSTALL_DIR__
+EnvironmentFile=-__INSTALL_DIR__/.env
+ExecStart=__INSTALL_DIR__/.venv/bin/gunicorn \
+    --workers 2 \
+    --threads 4 \
+    --bind 127.0.0.1:__DASHBOARD_PORT__ \
+    --access-logfile __INSTALL_DIR__/logs/dashboard_access.log \
+    --error-logfile __INSTALL_DIR__/logs/dashboard_error.log \
+    --timeout 60 \
+    dashboard.web.wsgi:application
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+# Template — les placeholders __INSTALL_DIR__ et __RUN_USER__ sont remplacés
+# par scripts/install_services.sh
+[Unit]
+Description=XnTrader Community Runner — stratégie MS4H
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=__RUN_USER__
+Group=__RUN_USER__
+WorkingDirectory=__INSTALL_DIR__
+EnvironmentFile=__INSTALL_DIR__/.env
+Environment=PYTHONPATH=__INSTALL_DIR__
+# Le mode d'exécution est défini par XN_MODE dans .env :
+#   simu : journal seulement, aucun ordre envoyé
+#   demo : ordres sur compte démo Ouinex
+#   live : ordres sur compte réel Ouinex
+# Pour basculer : éditer .env puis `sudo systemctl restart xntrader-runner`
+ExecStart=__INSTALL_DIR__/.venv/bin/python -u scheduler/runner.py --yes
+StandardOutput=append:__INSTALL_DIR__/logs/runner.log
+StandardError=append:__INSTALL_DIR__/logs/runner.log
+Restart=on-failure
+RestartSec=20
+TimeoutStartSec=180
+
+WatchdogSec=120
+
+[Install]
+WantedBy=multi-user.target

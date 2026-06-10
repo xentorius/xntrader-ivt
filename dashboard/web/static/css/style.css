@@ -1,0 +1,176 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   XnTrader Dashboard — Custom CSS
+   Supports Bootstrap 5 dark/light theme via [data-bs-theme]
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Base & transitions ─────────────────────────────────────────────────── */
+body {
+  transition: background-color 0.2s, color 0.2s;
+  font-size: 0.875rem;
+}
+
+/* ── KPI Cards ──────────────────────────────────────────────────────────── */
+.kpi-card {
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+[data-bs-theme="light"] .kpi-card {
+  background-color: #f8f9fa !important;
+  border-color: #dee2e6 !important;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Nav tabs ────────────────────────────────────────────────────────────── */
+.nav-tabs .nav-link {
+  color: #adb5bd;
+  border-bottom: 2px solid transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  padding-bottom: 0.6rem;
+}
+.nav-tabs .nav-link.active {
+  color: #fff;
+  background-color: transparent;
+  border-bottom-color: #0d6efd;
+}
+[data-bs-theme="light"] .nav-tabs .nav-link.active {
+  color: #0d6efd;
+  border-bottom-color: #0d6efd;
+}
+
+/* ── Log Viewer ─────────────────────────────────────────────────────────── */
+.log-viewer {
+  background-color: #0d1117;
+  color: #c9d1d9;
+  font-family: 'Consolas', 'Menlo', 'DejaVu Sans Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  max-height: 600px;
+  overflow-y: auto;
+  padding: 1rem;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+
+[data-bs-theme="light"] .log-viewer {
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+}
+
+.log-error   { color: #f85149; }
+.log-warning { color: #e3b341; }
+.log-success { color: #56d364; }
+.log-info    { color: #79c0ff; }
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+.table-dark thead th {
+  background-color: #161b22;
+  border-color: #30363d;
+  color: #c9d1d9;            /* texte clair forcé : évite le noir-sur-noir
+                                quand thead utilise table-secondary text-dark
+                                (cas observé sur l'onglet OC dashboard) */
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.table-dark tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* DataTables dark theme overrides */
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button {
+  color: #adb5bd !important;
+}
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: #0d6efd !important;
+  border-color: #0d6efd !important;
+  color: #fff !important;
+}
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_filter input,
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_length select {
+  background-color: #212529;
+  color: #fff;
+  border-color: #495057;
+}
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_info,
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_length label,
+[data-bs-theme="dark"] .dataTables_wrapper .dataTables_filter label {
+  color: #adb5bd;
+}
+
+/* ── Badges résultat ────────────────────────────────────────────────────── */
+.badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* ── Cards générales ─────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .card {
+  --bs-card-bg: #161b22;
+  --bs-card-border-color: #30363d;
+}
+[data-bs-theme="dark"] .card-header {
+  background-color: #0d1117;
+  border-bottom-color: #30363d;
+}
+[data-bs-theme="dark"] .card-footer {
+  background-color: #0d1117;
+  border-top-color: #30363d;
+}
+
+/* ── Navbar ──────────────────────────────────────────────────────────────── */
+.navbar {
+  border-bottom: 1px solid #30363d;
+}
+
+/* ── Scrollbar custom (log viewer) ──────────────────────────────────────── */
+.log-viewer::-webkit-scrollbar {
+  width: 6px;
+}
+.log-viewer::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+.log-viewer::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 3px;
+}
+.log-viewer::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+/* ── Period buttons ─────────────────────────────────────────────────────── */
+.period-btn.active {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+}
+
+/* ── Responsive tweaks ───────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .kpi-value {
+    font-size: 1.1rem !important;
+  }
+  .log-viewer {
+    max-height: 400px;
+    font-size: 0.7rem;
+  }
+}

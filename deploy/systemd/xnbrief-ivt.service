@@ -1,0 +1,25 @@
+# Template — placeholders remplacés par scripts/install_services.sh
+[Unit]
+Description=XnBrief IVT — agrégateur de briefings coachs + stratégie hebdo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=__RUN_USER__
+Group=__RUN_USER__
+WorkingDirectory=__INSTALL_DIR__/xnbrief_ivt
+EnvironmentFile=__INSTALL_DIR__/.env
+Environment=PYTHONPATH=__INSTALL_DIR__/xnbrief_ivt:__INSTALL_DIR__
+ExecStart=__INSTALL_DIR__/.venv/bin/python -u main.py
+StandardOutput=append:__INSTALL_DIR__/logs/xnbrief.log
+StandardError=append:__INSTALL_DIR__/logs/xnbrief.log
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=600
+
+WatchdogSec=120
+
+[Install]
+WantedBy=multi-user.target

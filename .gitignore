@@ -1,0 +1,24 @@
+# Secrets — ne JAMAIS committer
+.env
+*.env
+!.env.example
+
+# Bases de données locales (journal de trades, briefs, bars)
+*.db
+*.db.bak*
+*.sqlite
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+logs/
+*.log
+
+# Données temporaires
+*.mp4
+*.m3u8
+.DS_Store
