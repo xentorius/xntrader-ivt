@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wiki/xentorius/xntrader-ivt/logo.png" alt="XnTrader IVT" width="180">
+  <img width="180" alt="logo" src="https://github.com/user-attachments/assets/e637d8e1-8b6f-4496-853e-079527038608" />
+
 </p>
 
 # XnTrader Community
