@@ -35,12 +35,14 @@ from dotenv import load_dotenv
 from loguru import logger
 
 from brokers.ouinex import bar_store
+from config.settings import OUINEX_BASE_URL, OUINEX_MARGIN_URL
 
 load_dotenv()
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
-_SPOT_BASE   = os.getenv("OUINEX_BASE_URL",   "https://live-api.ouinex.com").rstrip("/")
-_MARGIN_BASE = os.getenv("OUINEX_MARGIN_URL", "https://live-margin-api.ouinex.com").rstrip("/")
+# URLs dérivées de XN_MODE via config.settings (live-api seulement si XN_MODE=live)
+_SPOT_BASE   = OUINEX_BASE_URL.rstrip("/")
+_MARGIN_BASE = OUINEX_MARGIN_URL.rstrip("/")
 _SPOT_GQL    = f"{_SPOT_BASE}/graphql"
 _MARGIN_GQL  = f"{_MARGIN_BASE}/graphql"
 _MARGIN_WS   = f"{_MARGIN_BASE}/graphql".replace("https://", "wss://").replace("http://", "ws://")
