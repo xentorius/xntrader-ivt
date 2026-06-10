@@ -1,0 +1,33 @@
+name: 💡 Idée / amélioration
+description: Proposer une fonctionnalité ou une amélioration
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pour les questions, partages de résultats ou idées encore floues, préférez les
+        [Discussions](https://github.com/xentorius/xntrader-ivt/discussions) — les issues
+        servent à suivre un travail précis.
+  - type: textarea
+    id: need
+    attributes:
+      label: Le besoin de trader
+      description: Décrivez le problème que vous voulez résoudre, pas la solution technique.
+      placeholder: "Je veux pouvoir couper la stratégie pendant les annonces BCE…"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Votre idée de solution (optionnel)
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Partie concernée
+      options:
+        - Stratégie MS4H
+        - Dashboard
+        - Briefs IVT (xnbrief)
+        - Gestion du risque
+        - Installation / déploiement
+        - Autre

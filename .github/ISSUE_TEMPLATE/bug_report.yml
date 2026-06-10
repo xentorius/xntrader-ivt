@@ -1,0 +1,52 @@
+name: 🐛 Rapport de bug
+description: Quelque chose ne fonctionne pas comme prévu
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce bug !
+        ⚠️ **Avant de coller des logs : retirez vos clés API, mots de passe et identifiants.**
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe
+      description: Décrivez le problème, et ce que vous attendiez à la place.
+      placeholder: "Le runner s'arrête au démarrage avec une erreur…"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode d'exécution
+      options:
+        - simu
+        - demo
+        - live
+    validations:
+      required: true
+  - type: input
+    id: instrument
+    attributes:
+      label: Instrument concerné (si pertinent)
+      placeholder: "GER40"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs pertinents
+      description: |
+        Quelques lignes de `logs/runner.log`, `logs/xnbrief.log` ou de la sortie d'erreur.
+        Astuce : demandez à Claude Code « montre-moi les erreurs récentes dans les logs ».
+        ⚠️ Sans clés API ni identifiants !
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: Résultat de `git log --oneline -1` à la racine du projet.
+      placeholder: "a49874a"
+  - type: input
+    id: os
+    attributes:
+      label: Système
+      placeholder: "Ubuntu 22.04, Python 3.11"

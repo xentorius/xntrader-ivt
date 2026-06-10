@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Questions, résultats, partage de prompts
+    url: https://github.com/xentorius/xntrader-ivt/discussions
+    about: Pour tout ce qui n'est pas un bug ou une demande précise.
+  - name: 📖 Wiki — installation, première stratégie, contribuer
+    url: https://github.com/xentorius/xntrader-ivt/wiki
+    about: La documentation du projet.

@@ -1,6 +1,19 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/xentorius/xntrader-ivt/logo.png" alt="XnTrader IVT" width="180">
+</p>
+
 # XnTrader Community
 
+[![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](LICENSE)
+[![CI](https://github.com/xentorius/xntrader-ivt/actions/workflows/ci.yml/badge.svg)](https://github.com/xentorius/xntrader-ivt/actions/workflows/ci.yml)
+[![Wiki](https://img.shields.io/badge/docs-wiki-brightgreen.svg)](https://github.com/xentorius/xntrader-ivt/wiki)
+
 Agent de trading algorithmique open-source pour la communauté **IVT** (InteractivTrading).
+
+📖 **Documentation : [le wiki](https://github.com/xentorius/xntrader-ivt/wiki)** — présentation,
+[la stratégie MS4H](https://github.com/xentorius/xntrader-ivt/wiki/La-stratégie-MS4H),
+[créer sa première stratégie](https://github.com/xentorius/xntrader-ivt/wiki/Créer-sa-première-stratégie),
+[contribuer](https://github.com/xentorius/xntrader-ivt/wiki/Contribuer-et-donner-son-feedback).
 
 Il exécute la stratégie **MS4H** (analyse multi-timeframe 4H/15M par IA Claude) sur indices
 et forex via le broker **Ouinex**, agrège les **briefings des coachs IVT**, génère une
